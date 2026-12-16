@@ -14,6 +14,12 @@ type Props = {
   links?: { platform: string; url: string }[];
 };
 
+// Numbers are typed in different ways; show Indian mobiles alike and leave others as entered.
+const readable = (number: string) => {
+  const indian = /^\+91(\d{5})(\d{5})$/.exec(number.replace(/[\s()-]/g, ""));
+  return indian ? `+91 ${indian[1]} ${indian[2]}` : number;
+};
+
 export function ContactList({ phone, whatsapp, extraNumbers = [], email, website, address, mapsUrl, links = [] }: Props) {
   const numbers = new Map<string, { number: string; onWhatsapp: boolean }>();
   for (const [number, onWhatsapp] of [[phone, false], [whatsapp, true], ...extraNumbers.map((n) => [n.number, n.whatsapp] as const)] as const) {
@@ -23,21 +29,31 @@ export function ContactList({ phone, whatsapp, extraNumbers = [], email, website
     numbers.set(key, { number: seen?.number ?? number, onWhatsapp: onWhatsapp || Boolean(seen?.onWhatsapp) });
   }
   const rows = [
-    // Each number once: a call row, then WhatsApp if it is on it.
-    ...[...numbers].flatMap(([key, { number, onWhatsapp }]) => [
-      { icon: Phone, label: "Call now", value: number, href: telHref(key) },
-      ...(onWhatsapp ? [{ icon: MessageCircle, label: "WhatsApp", value: number, href: whatsappHref(key) }] : []),
-    ]),
     email && { icon: Mail, label: "Email", value: email, href: mailHref(email) },
     website && { icon: Globe, label: "Visit website", value: hostLabel(website), href: website },
     address && { icon: MapPin, label: "Open in Maps", value: address, href: mapsUrl || `https://www.google.com/maps/search/?api=1&query=${encodeURIComponent(address)}` },
     ...links.map((link) => ({ icon: Link2, label: link.platform, value: hostLabel(link.url), href: link.url })),
   ].filter((row) => !!row);
 
-  if (!rows.length) return null;
+  if (!rows.length && !numbers.size) return null;
 
   return (
     <ul className="panel divide-y divide-white/8">
+      {/* One row for each number, with what can be done with it beside it. */}
+      {[...numbers].map(([key, { number, onWhatsapp }]) => (
+        <li key={key} className="flex flex-wrap items-center gap-x-4 gap-y-3 p-4">
+          <Phone size={18} className="flex-none text-(--brand)" />
+          <span className="mr-auto text-sm whitespace-nowrap tabular-nums">{readable(number)}</span>
+          <span className="flex gap-2">
+            <a href={telHref(key)} className="btn !min-h-10 !px-3" aria-label={`Call ${readable(number)}`}>Call</a>
+            {onWhatsapp && (
+              <a href={whatsappHref(key)} target="_blank" rel="noopener noreferrer" className="btn !min-h-10 !px-3" aria-label={`WhatsApp ${readable(number)}`}>
+                <MessageCircle size={15} /> WhatsApp
+              </a>
+            )}
+          </span>
+        </li>
+      ))}
       {rows.map(({ icon: Icon, label, value, href }) => {
         const body = (
           <>
