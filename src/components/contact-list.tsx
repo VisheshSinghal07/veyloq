@@ -1,9 +1,12 @@
 import { ArrowUpRight, Globe, Link2, Mail, MapPin, MessageCircle, Phone } from "lucide-react";
 import { hostLabel, mailHref, telHref, whatsappHref } from "@/lib/links";
 
+import type { PhoneNumber } from "@/lib/types";
+
 type Props = {
   phone?: string;
   whatsapp?: string;
+  extraNumbers?: PhoneNumber[];
   email?: string;
   website?: string;
   address?: string;
@@ -11,10 +14,20 @@ type Props = {
   links?: { platform: string; url: string }[];
 };
 
-export function ContactList({ phone, whatsapp, email, website, address, mapsUrl, links = [] }: Props) {
+export function ContactList({ phone, whatsapp, extraNumbers = [], email, website, address, mapsUrl, links = [] }: Props) {
+  const numbers = new Map<string, { number: string; onWhatsapp: boolean }>();
+  for (const [number, onWhatsapp] of [[phone, false], [whatsapp, true], ...extraNumbers.map((n) => [n.number, n.whatsapp] as const)] as const) {
+    if (!number) continue;
+    const key = number.replace(/\D/g, "");
+    const seen = numbers.get(key);
+    numbers.set(key, { number: seen?.number ?? number, onWhatsapp: onWhatsapp || Boolean(seen?.onWhatsapp) });
+  }
   const rows = [
-    phone && { icon: Phone, label: "Call now", value: phone, href: telHref(phone) },
-    whatsapp && { icon: MessageCircle, label: "WhatsApp", value: whatsapp, href: whatsappHref(whatsapp) },
+    // Each number once: a call row, then WhatsApp if it is on it.
+    ...[...numbers].flatMap(([key, { number, onWhatsapp }]) => [
+      { icon: Phone, label: "Call now", value: number, href: telHref(key) },
+      ...(onWhatsapp ? [{ icon: MessageCircle, label: "WhatsApp", value: number, href: whatsappHref(key) }] : []),
+    ]),
     email && { icon: Mail, label: "Email", value: email, href: mailHref(email) },
     website && { icon: Globe, label: "Visit website", value: hostLabel(website), href: website },
     address && { icon: MapPin, label: "Open in Maps", value: address, href: mapsUrl || `https://www.google.com/maps/search/?api=1&query=${encodeURIComponent(address)}` },
@@ -37,7 +50,7 @@ export function ContactList({ phone, whatsapp, email, website, address, mapsUrl,
         );
         const external = href?.startsWith("http");
         return (
-          <li key={label}>
+          <li key={`${label}-${value}`}>
             {href ? (
               <a href={href} data-tap={label === "Visit website" ? "website" : undefined} className="flex items-center gap-4 p-4 transition-colors hover:bg-white/4" {...(external && { target: "_blank", rel: "noopener noreferrer" })}>
                 {body}

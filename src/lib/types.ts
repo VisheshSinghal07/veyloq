@@ -1,3 +1,5 @@
+export type PhoneNumber = { number: string; whatsapp: boolean };
+
 export type Profile = {
   handle: string;
   fullName: string;
@@ -13,6 +15,7 @@ export type Profile = {
   whatsapp?: string;
   email?: string;
   linkedinUrl?: string;
+  extraNumbers?: PhoneNumber[];
   officeAddress?: string;
 };
 
@@ -38,6 +41,7 @@ export type Business = {
   email?: string;
   phone?: string;
   whatsapp?: string;
+  extraNumbers?: PhoneNumber[];
   address?: string;
   mapsUrl?: string;
   colours: { primary: string; secondary: string };

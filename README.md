@@ -126,7 +126,7 @@ working, disable the hook and check the Vercel logs.
 | Overview | Company counts and visits |
 | Companies | Add, edit, upload logo, banner and PDFs, preview, publish, deactivate, delete |
 | My profile | Your name, photo, introduction, achievements and contacts |
-| Customize | Colours, font, corner shape and opening animation of your public pages. Default is black and gold |
+| Customize | Colours, font, corner shape, button style, page background and animation of your public pages. Default is black and gold |
 | Sharing | Links and QR codes |
 
 A new company is a private draft until you press **Publish**.

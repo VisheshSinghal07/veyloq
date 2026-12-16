@@ -13,6 +13,7 @@ export async function GET(_request: Request, { params }: { params: Promise<{ han
     title: p.designation,
     phone: p.phone,
     whatsapp: p.whatsapp,
+    extraNumbers: p.extraNumbers,
     email: p.email,
     url: `${SITE_URL}/u/${p.handle}`,
     links: p.linkedinUrl ? [{ platform: "LinkedIn", url: p.linkedinUrl }] : [],

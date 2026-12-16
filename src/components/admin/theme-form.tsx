@@ -3,7 +3,13 @@
 import { useState } from "react";
 import { AdminForm } from "@/components/admin/form";
 import { saveTheme } from "@/lib/admin/actions";
-import { CORNERS, DEFAULT_THEME, FONTS, PRESETS, themeVars, type Theme } from "@/lib/theme";
+import { BACKDROPS, BUTTONS, CORNERS, DEFAULT_THEME, FONTS, MOTION, PRESETS, themeVars, type Theme } from "@/lib/theme";
+
+const LOOKS = [
+  { name: "buttons", title: "Main button", options: BUTTONS },
+  { name: "backdrop", title: "Page background", options: BACKDROPS },
+  { name: "motion", title: "Animation", options: MOTION },
+] as const;
 
 export function ThemeForm({ saved, name }: { saved: Theme; name: string }) {
   const [theme, setTheme] = useState(saved);
@@ -62,10 +68,31 @@ export function ThemeForm({ saved, name }: { saved: Theme; name: string }) {
             Show the opening animation on my profile
           </label>
         </fieldset>
+
+        <fieldset className="panel grid gap-4 p-5 md:p-6">
+          <legend className="sr-only">Look and motion</legend>
+          <h2 className="block-title">Look and motion</h2>
+          {LOOKS.map(({ name: key, title, options }) => (
+            <div key={key} className="field" role="radiogroup" aria-label={title}>
+              {title}
+              <div className="grid grid-cols-3 gap-2">
+                {Object.entries(options).map(([id, option]) => (
+                  <label key={id} className="choice">
+                    <input type="radio" name={key} value={id} checked={theme[key] === id} onChange={() => set({ [key]: id })} />
+                    {option.label}
+                  </label>
+                ))}
+              </div>
+            </div>
+          ))}
+          <p className="hint text-xs">Visitors who ask their device for less motion never see animations.</p>
+        </fieldset>
       </AdminForm>
 
       <aside className="customize-preview">
         <p className="eyebrow">What visitors will see</p>
+        {/* Fixed rules from lib/theme, limited to the sample. */}
+        <style>{`.mini .btn-primary{${BUTTONS[theme.buttons].css}}.mini.mini{${BACKDROPS[theme.backdrop].css}}`}</style>
         <div className="mini" style={themeVars(theme) as React.CSSProperties} aria-hidden>
           <p className="eyebrow">Founder</p>
           <h3>{name}</h3>

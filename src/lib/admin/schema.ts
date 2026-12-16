@@ -32,6 +32,9 @@ export const theme = z.object({
   accent: colour,
   font: z.enum(["veyloq", "classic", "modern", "editorial"]),
   corners: z.enum(["sharp", "soft", "round"]),
+  buttons: z.enum(["solid", "outline", "glow"]),
+  backdrop: z.enum(["glow", "plain", "grid"]),
+  motion: z.enum(["none", "subtle", "lively"]),
 });
 
 export const newCompany = z.object({
@@ -58,6 +61,10 @@ export const company = newCompany.extend({
   brand_secondary_colour: colour,
   sort_order: z.coerce.number().int().min(0).max(999),
 });
+
+export const extraNumbers = z
+  .array(z.object({ number: phone.pipe(z.string()), whatsapp: z.boolean() }))
+  .max(5);
 
 export const offerings = z.array(z.object({ name: text(80).min(1), description: text(300), image_path: text(300).default("") })).max(24);
 export const links = z.array(z.object({ platform: z.enum(PLATFORMS), url: webAddress }));

@@ -14,7 +14,36 @@ export const CORNERS = {
   round: { label: "Round", button: "999px", panel: "1.4rem", input: "0.85rem" },
 } as const;
 
+/** Each choice is a fixed set of style rules. The empty one is the design as it comes. */
+export const BUTTONS = {
+  solid: { label: "Solid", css: "" },
+  outline: { label: "Outline", css: "background:transparent;color:var(--brand);border-color:var(--brand)" },
+  glow: { label: "Glow", css: "box-shadow:0 0 1.75rem -0.25rem var(--brand)" },
+} as const;
+
+export const BACKDROPS = {
+  glow: { label: "Soft glow", css: "" },
+  plain: { label: "Plain", css: "background:var(--color-ink)" },
+  grid: {
+    label: "Fine grid",
+    css: "background:linear-gradient(color-mix(in srgb,var(--color-pearl) 6%,transparent) 1px,transparent 1px) 0 0/3.5rem 3.5rem,linear-gradient(90deg,color-mix(in srgb,var(--color-pearl) 6%,transparent) 1px,transparent 1px) 0 0/3.5rem 3.5rem,var(--color-ink)",
+  },
+} as const;
+
+export const MOTION = {
+  none: { label: "Still", css: "*,*::before,*::after{animation:none!important;transition:none!important}.js [data-reveal]{opacity:1;translate:none}.intro{display:none}" },
+  subtle: { label: "Subtle", css: "" },
+  lively: {
+    label: "Lively",
+    // The global reduced-motion rule still wins for visitors who ask for less movement.
+    css: "@media (prefers-reduced-motion:no-preference){.js [data-reveal]:not(.in){translate:0 3.5rem;scale:0.96}.js [data-reveal]{transition:opacity 0.8s ease,translate 0.8s cubic-bezier(0.2,0.9,0.3,1.3),scale 0.8s ease;transition-delay:var(--delay,0ms)}.portrait{animation:portrait-in 1s ease var(--enter) both,float 6s ease-in-out calc(var(--enter) + 1s) infinite}.portrait::before{animation:glint 4s ease calc(var(--enter) + 0.9s) infinite}.cover::before,.cover .banner{animation:settle 1.8s ease both,drift 14s ease-in-out 1.8s infinite alternate}}",
+  },
+} as const;
+
 export type Theme = {
+  buttons: keyof typeof BUTTONS;
+  backdrop: keyof typeof BACKDROPS;
+  motion: keyof typeof MOTION;
   background: string;
   accent: string;
   font: keyof typeof FONTS;
@@ -22,7 +51,7 @@ export type Theme = {
   intro: boolean;
 };
 
-export const DEFAULT_THEME: Theme = { background: "#050505", accent: "#d4af37", font: "veyloq", corners: "sharp", intro: false };
+export const DEFAULT_THEME: Theme = { background: "#050505", accent: "#d4af37", font: "veyloq", corners: "sharp", intro: false, buttons: "solid", backdrop: "glow", motion: "subtle" };
 
 export const PRESETS = [
   { name: "Black & gold", background: "#050505", accent: "#d4af37" },
@@ -47,6 +76,9 @@ export function parseTheme(row?: Partial<Record<keyof Theme, unknown>> | null): 
     font: typeof row?.font === "string" && row.font in FONTS ? (row.font as Theme["font"]) : DEFAULT_THEME.font,
     corners: typeof row?.corners === "string" && row.corners in CORNERS ? (row.corners as Theme["corners"]) : DEFAULT_THEME.corners,
     intro: typeof row?.intro === "boolean" ? row.intro : DEFAULT_THEME.intro,
+    buttons: typeof row?.buttons === "string" && row.buttons in BUTTONS ? (row.buttons as Theme["buttons"]) : DEFAULT_THEME.buttons,
+    backdrop: typeof row?.backdrop === "string" && row.backdrop in BACKDROPS ? (row.backdrop as Theme["backdrop"]) : DEFAULT_THEME.backdrop,
+    motion: typeof row?.motion === "string" && row.motion in MOTION ? (row.motion as Theme["motion"]) : DEFAULT_THEME.motion,
   };
 }
 
@@ -112,8 +144,13 @@ export function themeVars(theme: Theme): Record<string, string> {
   };
 }
 
+const rule = (selector: string, css: string) => (css ? `${selector}{${css}}` : "");
+
 export const themeCss = (theme: Theme) =>
-  `:root{${Object.entries(themeVars(theme)).map(([k, v]) => `${k === "colorScheme" ? "color-scheme" : k}:${v}`).join(";")}}`;
+  `:root{${Object.entries(themeVars(theme)).map(([k, v]) => `${k === "colorScheme" ? "color-scheme" : k}:${v}`).join(";")}}` +
+  rule(".btn-primary", BUTTONS[theme.buttons].css) +
+  rule(".ambient", BACKDROPS[theme.backdrop].css) +
+  MOTION[theme.motion].css;
 
 /** A company's own colours, adjusted to the theme's background. Nothing when it was never changed. */
 export function brandVars(theme: Theme, colours: { primary: string; secondary: string }): Record<string, string> | undefined {

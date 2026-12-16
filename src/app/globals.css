@@ -59,17 +59,71 @@
   .card:hover, .card:focus-within { border-color: color-mix(in srgb, var(--brand) 55%, transparent); transform: translateY(-4px); }
   .card:hover::after, .card:focus-within::after { opacity: 1; }
 
-  .mark { display: inline-grid; place-items: center; flex: none; border-radius: min(var(--r-panel), 28%);
+  /* The one cell is exactly the size of the box, so a picture of any shape stays inside it. */
+  .mark { display: inline-grid; grid-template: minmax(0, 1fr) / minmax(0, 1fr); overflow: hidden; place-items: center; flex: none; border-radius: min(var(--r-panel), 28%);
     border: 1px solid color-mix(in srgb, var(--brand) 60%, transparent);
     background: linear-gradient(145deg, var(--brand-deep), var(--color-ink));
     color: color-mix(in srgb, var(--brand) 75%, var(--color-pearl)); font-family: var(--font-display); letter-spacing: 0.04em; }
 
-  /* Orbit emblem: one person at the centre, the companies around. */
-  .orbit { position: relative; width: min(100% - 3.5rem, 26rem); aspect-ratio: 1; margin-inline: auto; }
-  .orbit-ring { position: absolute; border-radius: 50%; border: 1px solid color-mix(in srgb, var(--color-champagne) 18%, transparent); }
-  .orbit-track { position: absolute; inset: 8%; animation: spin 60s linear infinite; }
-  .orbit-node { position: absolute; transform: translate(-50%, -50%); }
-  .orbit-node > * { animation: spin 60s linear infinite reverse; }
+  /* The owner's profile: a framed portrait beside their name. Centred on a phone. */
+  .hero { display: grid; grid-template-columns: minmax(0, 1fr); justify-items: center; gap: 2.5rem; padding-block: 1.5rem 3rem; text-align: center; }
+  .hero-copy { display: flex; min-width: 0; width: 100%; flex-direction: column; align-items: center; animation: rise 0.8s ease 0.15s both; }
+  .hero .hero-actions { justify-content: center; }
+  .portrait { position: relative; isolation: isolate; width: min(64%, 20rem); aspect-ratio: 4 / 5; margin-bottom: 0.75rem; animation: rise 0.8s ease both;
+    background: radial-gradient(80% 60% at 50% 20%, color-mix(in srgb, var(--brand) 22%, transparent), transparent), var(--color-charcoal);
+    border: 1px solid color-mix(in srgb, var(--brand) 45%, transparent); border-radius: var(--r-panel);
+    box-shadow: 0 2.5rem 5rem -2.5rem color-mix(in srgb, var(--brand) 55%, transparent); }
+  .portrait img { border-radius: inherit; }
+  .portrait::after { content: ""; position: absolute; z-index: -1; inset: 0.9rem -0.9rem -0.9rem 0.9rem;
+    border: 1px solid color-mix(in srgb, var(--brand) 30%, transparent); border-radius: var(--r-panel); }
+  .portrait-monogram { position: absolute; inset: 0; display: grid; place-items: center; font-family: var(--font-display);
+    font-weight: var(--display-weight); font-size: 6rem; color: color-mix(in srgb, var(--brand) 80%, var(--color-pearl)); }
+  .figures { display: flex; flex-wrap: wrap; justify-content: center; gap: 1.25rem 2.5rem; margin-top: 2rem; }
+  .figures div { display: flex; max-width: 9rem; flex-direction: column-reverse; justify-content: flex-end; gap: 0.3rem; }
+  .figures dd { font-family: var(--font-display); font-size: 2.25rem; line-height: 1; color: var(--color-champagne); font-variant-numeric: lining-nums; }
+  .figures dt { font-size: 0.68rem; line-height: 1.35; letter-spacing: 0.12em; text-transform: uppercase; color: var(--color-silver); }
+  .reach { display: flex; justify-content: center; gap: 0.75rem; margin-top: 1.5rem; }
+  .reach a { display: grid; place-items: center; width: 3rem; height: 3rem; border-radius: 50%; color: var(--brand);
+    border: 1px solid color-mix(in srgb, var(--brand) 40%, transparent); transition: background-color 0.25s ease; }
+  .reach a:hover { background: color-mix(in srgb, var(--brand) 16%, transparent); }
+  @media (min-width: 1024px) {
+    .hero { grid-template-columns: 24rem minmax(0, 1fr); align-items: center; gap: 5rem; min-height: min(76dvh, 44rem); text-align: left; }
+    .portrait { width: 100%; }
+    .venture-wide .venture-body > :first-child { margin-top: 0; }
+    .hero-copy { align-items: flex-start; }
+    .hero .hero-actions, .figures, .reach { justify-content: flex-start; }
+  }
+
+  /* One company on the owner's profile: its cover, its logo, then what it does. */
+  .venture { display: flex; height: 100%; flex-direction: column; }
+  .venture-cover { display: grid; place-items: center; aspect-ratio: 16 / 9; background-size: cover; background-position: center;
+    background-image: radial-gradient(80% 100% at 75% 15%, color-mix(in srgb, var(--brand) 30%, transparent), transparent), linear-gradient(165deg, var(--brand-deep), var(--color-ink)); }
+  .venture-cover > span { font-family: var(--font-display); font-weight: var(--display-weight); font-size: 4.5rem; color: color-mix(in srgb, var(--brand) 40%, transparent); }
+  .venture-body { display: flex; min-width: 0; flex: 1; flex-direction: column; align-items: flex-start; padding: 0 1.5rem 1.5rem; }
+  .venture-body > :first-child { margin-top: 1.5rem; }
+  .venture-body > .mark:first-child { margin-top: -2rem; background: var(--color-ink); }
+  @media (min-width: 900px) {
+    .venture-wide { display: grid; grid-template-columns: minmax(0, 1.4fr) minmax(0, 1fr); }
+    .venture-wide .venture-cover { aspect-ratio: auto; min-height: 22rem; }
+    .venture-wide .venture-body { justify-content: center; padding: 2.5rem; }
+    .venture-wide .venture-body > .mark:first-child { margin-top: 0; }
+    .venture-wide .venture-body > span:last-child { margin-top: 0; }
+  }
+
+  /* The top of a company page: its banner in full, the logo resting on the lower edge. */
+  .cover { position: relative; isolation: isolate; height: clamp(12rem, 34vw, 26rem); }
+  .cover[style] { background-size: 0 0; background-repeat: no-repeat; }
+  /* Without a banner there is nothing to show off, so the name comes up sooner. */
+  .cover:not([style]) { height: clamp(10rem, 20vw, 16rem); }
+  /* The picture fades into the page, and is shaded at the top so the buttons stay readable. */
+  .cover::before, .cover .banner { content: ""; position: absolute; inset: 0; z-index: -2; mask-image: linear-gradient(black 55%, transparent); }
+  .cover::before { background-image: inherit; background-size: cover; background-position: center; }
+  .cover::after { content: ""; position: absolute; inset: 0; z-index: -1; background: linear-gradient(color-mix(in srgb, var(--color-ink) 65%, transparent), transparent 40%); }
+  .logo-plate { display: flex; width: fit-content; min-width: 6.5rem; max-width: min(100%, 16rem); height: 6.5rem; margin-top: -3.25rem; align-items: center; justify-content: center;
+    padding: 0.9rem; background: var(--color-ink); border: 1px solid color-mix(in srgb, var(--brand) 60%, transparent); border-radius: var(--r-panel);
+    box-shadow: 0 1.5rem 3rem -1.5rem rgb(0 0 0 / 0.8); }
+  .logo-plate img { width: auto; height: auto; max-width: 100%; max-height: 100%; object-fit: contain; }
+  .logo-plate span { font-family: var(--font-display); font-weight: var(--display-weight); font-size: 2.25rem; color: color-mix(in srgb, var(--brand) 80%, var(--color-pearl)); }
 
   /* A company's name: sized by its length so it stays on one line where there is room.
      Needs a container; on a narrow phone the floor lets long names wrap. */
@@ -181,3 +235,48 @@
 
 /* On a phone the company's buttons share each line evenly, so none is left stranded. */
 @media (max-width: 639px) { .hero-actions > * { flex: 1 1 calc(50% - 0.75rem); padding-inline: 0.75rem; white-space: nowrap; } }
+
+/* Movement on public pages: things arrive in reading order, then stay calm.
+   The reduced-motion rule above switches all of it off. */
+@layer components {
+  .hero { --enter: 0s; }
+  /* Wait for the opening sequence, when the owner has it on and it has not played yet. */
+  html:not(.intro-seen) body:has(.intro) .hero { --enter: 1.4s; }
+  .portrait { animation: portrait-in 1s cubic-bezier(0.2, 0.7, 0.2, 1) var(--enter) both; }
+  .hero-copy { animation: none; }
+  .hero-copy > * { animation: rise 0.7s ease both; animation-delay: calc(var(--enter) + 0.15s); }
+  .hero-copy > :nth-child(2) { animation-delay: calc(var(--enter) + 0.25s); }
+  .hero-copy > :nth-child(3) { animation-delay: calc(var(--enter) + 0.35s); }
+  .hero-copy > :nth-child(4) { animation-delay: calc(var(--enter) + 0.45s); }
+  .hero-copy > :nth-child(5) { animation-delay: calc(var(--enter) + 0.55s); }
+  .hero-copy > :nth-child(n + 6) { animation-delay: calc(var(--enter) + 0.65s); }
+  /* One slow glint across the portrait. */
+  .portrait::before { content: ""; position: absolute; inset: 0; z-index: 1; pointer-events: none; border-radius: inherit;
+    background: linear-gradient(115deg, transparent 40%, color-mix(in srgb, var(--color-pearl) 16%, transparent) 50%, transparent 60%) no-repeat;
+    background-size: 250% 100%; background-position: 150% 0; animation: glint 1.6s ease calc(var(--enter) + 0.9s) both; }
+
+  .venture-cover { transition: scale 0.7s ease; }
+  .venture:hover .venture-cover, .venture:focus-visible .venture-cover { scale: 1.04; }
+  .venture-body { position: relative; }
+  .reach a { transition: background-color 0.25s ease, translate 0.25s ease; }
+  .reach a:hover { translate: 0 -3px; }
+
+  .cover { overflow: hidden; }
+  .cover::before, .cover .banner { animation: settle 1.8s cubic-bezier(0.2, 0.7, 0.2, 1) both; }
+  .logo-plate { position: relative; animation: rise 0.7s ease 0.2s both; }
+  .logo-plate ~ * { animation: rise 0.7s ease 0.35s both; }
+}
+
+@keyframes portrait-in { from { opacity: 0; translate: 0 1.25rem; scale: 0.96; } }
+@keyframes glint { from { background-position: 150% 0; } to { background-position: -50% 0; } }
+@keyframes settle { from { scale: 1.08; opacity: 0; } }
+
+/* The buttons over a banner carry their own backing, so any picture and theme stays readable. */
+@layer components {
+  .cover header a, .cover header button { background: color-mix(in srgb, var(--color-ink) 78%, transparent); color: var(--color-pearl); backdrop-filter: blur(8px); }
+  .cover header a { padding: 0.55rem 0.9rem; border-radius: var(--r-button); }
+}
+
+/* Used by the "lively" animation setting. */
+@keyframes float { 50% { translate: 0 -0.6rem; } }
+@keyframes drift { to { scale: 1.07; } }

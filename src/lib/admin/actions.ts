@@ -130,10 +130,12 @@ export async function saveCompany(id: string, _state: FormState, form: FormData)
   if (!offerings.success) return fail("Each product or service needs a name.");
   const links = schema.links.safeParse(schema.PLATFORMS.map((platform) => ({ platform, url: String(form.get(`link_${platform}`) ?? "") })));
   if (!links.success) return fail("Check the social media addresses.");
+  const numbers = schema.extraNumbers.safeParse(json(form, "extra_numbers"));
+  if (!numbers.success) return fail("Each extra number must start with + and the country code.");
 
   const { error } = await supabase
     .from("businesses")
-    .update({ ...fields.data, show_on_master_profile: form.get("show_on_master_profile") === "on", updated_at: new Date().toISOString() })
+    .update({ ...fields.data, extra_numbers: numbers.data, show_on_master_profile: form.get("show_on_master_profile") === "on", updated_at: new Date().toISOString() })
     .eq("id", id).eq("account_id", accountId);
   if (error) return fail(friendly(error));
 
@@ -308,10 +310,13 @@ export async function saveProfile(_state: FormState, form: FormData): Promise<Fo
   if (!fields.success) return fail(schema.problems(fields.error));
   const achievements = schema.achievements.safeParse(json(form, "achievements"));
   if (!achievements.success) return fail("Each achievement needs both a number and a label, up to three.");
+  const numbers = schema.extraNumbers.safeParse(json(form, "extra_numbers"));
+  if (!numbers.success) return fail("Each extra number must start with + and the country code.");
   const { error } = await supabase
     .from("profiles")
     .update({
       ...fields.data,
+      extra_numbers: numbers.data,
       achievements: achievements.data,
       status: form.get("published") === "on" ? "published" : "draft",
       updated_at: new Date().toISOString(),

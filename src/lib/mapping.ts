@@ -1,6 +1,6 @@
 // Turns database rows into the shapes the pages use.
 import { SUPABASE_URL } from "./env";
-import type { Business, DocumentType, Profile } from "./types";
+import type { Business, DocumentType, PhoneNumber, Profile } from "./types";
 
 export const assetUrl = (path: string | null) =>
   path ? `${SUPABASE_URL}/storage/v1/object/public/brand-assets/${path}` : undefined;
@@ -13,7 +13,7 @@ export type ProfileRow = {
   headline: string | null; statement: string | null; group_name: string | null; background: string | null;
   interests: string[]; achievements: { value: string; label: string }[]; photo_path: string | null;
   phone: string | null; whatsapp: string | null; email: string | null; linkedin_url: string | null;
-  office_address: string | null; status: Business["status"];
+  office_address: string | null; status: Business["status"]; extra_numbers?: PhoneNumber[];
 };
 
 export type DocumentRow = {
@@ -29,7 +29,7 @@ export type BusinessRow = {
   logo_path: string | null; banner_path: string | null; website: string | null; email: string | null;
   phone: string | null; whatsapp: string | null; address: string | null; maps_url: string | null;
   brand_primary_colour: string; brand_secondary_colour: string; status: Business["status"];
-  show_on_master_profile: boolean; sort_order: number;
+  show_on_master_profile: boolean; sort_order: number; extra_numbers?: PhoneNumber[];
   business_links: { platform: string; url: string; sort_order: number }[];
   business_offerings: { name: string; description: string | null; sort_order: number; image_path: string | null }[];
   gallery?: { path: string }[];
@@ -58,6 +58,7 @@ export function toProfile(row: ProfileRow): Profile {
     whatsapp: opt(row.whatsapp),
     email: opt(row.email),
     linkedinUrl: opt(row.linkedin_url),
+    extraNumbers: row.extra_numbers ?? [],
     officeAddress: opt(row.office_address),
   };
 }
@@ -82,6 +83,7 @@ export function toBusiness(row: BusinessRow, publicDocumentsOnly = true): Busine
     email: opt(row.email),
     phone: opt(row.phone),
     whatsapp: opt(row.whatsapp),
+    extraNumbers: row.extra_numbers ?? [],
     address: opt(row.address),
     mapsUrl: opt(row.maps_url),
     colours: { primary: row.brand_primary_colour, secondary: row.brand_secondary_colour },

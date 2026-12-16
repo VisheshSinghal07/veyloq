@@ -6,6 +6,7 @@ import { Area, Block, Field } from "@/components/admin/fields";
 import { AdminForm } from "@/components/admin/form";
 import { Mark } from "@/components/mark";
 import { GalleryUpload } from "@/components/admin/gallery-upload";
+import { Numbers } from "@/components/admin/numbers";
 import { Rows } from "@/components/admin/rows";
 import { Tabs } from "@/components/admin/tabs";
 import { DocumentUpload, ImageUpload } from "@/components/admin/uploads";
@@ -83,6 +84,7 @@ export default async function EditCompany({ params }: { params: Promise<{ id: st
         <Block tab="contact" title="Contact">
           <Field label="Phone" name="phone" type="tel" defaultValue={c.phone ?? ""} placeholder="+91 98765 43210" />
           <Field label="WhatsApp" name="whatsapp" type="tel" defaultValue={c.whatsapp ?? ""} placeholder="+91 98765 43210" />
+          <Numbers initial={c.extra_numbers ?? []} />
           <Field label="Email" name="email" inputMode="email" defaultValue={c.email ?? ""} />
           <Field label="Website" name="website" inputMode="url" defaultValue={c.website ?? ""} placeholder="company.com" />
           <Area label="Office address" name="address" maxLength={300} rows={2} defaultValue={c.address ?? ""} />

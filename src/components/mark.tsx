@@ -9,7 +9,7 @@ export function Mark({ monogram, name, logoUrl, size = 56, photo }: Props) {
       {!logoUrl ? monogram : photo
         // A person's photo fills the box; a logo keeps its own shape inside it.
         ? <Image src={logoUrl} alt="" width={size} height={size} className="!size-full rounded-[inherit] object-cover" />
-        : <Image src={logoUrl} alt="" width={Math.round(size * 0.7)} height={Math.round(size * 0.7)} />}
+        : <Image src={logoUrl} alt="" width={Math.round(size * 0.7)} height={Math.round(size * 0.7)} className="!size-[72%] object-contain" />}
     </span>
   );
 }

@@ -4,6 +4,7 @@ type Card = {
   title?: string;
   phone?: string;
   whatsapp?: string;
+  extraNumbers?: { number: string }[];
   email?: string;
   url?: string;
   website?: string;
@@ -68,6 +69,9 @@ export async function buildVCard(card: Card): Promise<string> {
     card.title && `TITLE:${escape(card.title)}`,
     card.phone && `TEL;TYPE=WORK,VOICE:${digits(card.phone)}`,
     card.whatsapp && digits(card.whatsapp) !== digits(card.phone ?? "") && `TEL;TYPE=CELL:${digits(card.whatsapp)}`,
+    ...[...new Set((card.extraNumbers ?? []).map((n) => digits(n.number)))]
+      .filter((n) => n !== digits(card.phone ?? "") && n !== digits(card.whatsapp ?? ""))
+      .map((n) => `TEL;TYPE=CELL:${n}`),
     card.email && `EMAIL;TYPE=WORK:${escape(card.email)}`,
     // The label pair names each address on iPhone; other apps read the URL and ignore the label.
     ...addresses.flatMap((a, i) => [`item${i + 1}.URL:${a.url}`, `item${i + 1}.X-ABLabel:${escape(a.label)}`]),

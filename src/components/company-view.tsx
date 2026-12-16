@@ -1,4 +1,5 @@
 import { Award, Download, FileText, Globe, MessageCircle, Phone, Share2 } from "lucide-react";
+import Image from "next/image";
 import { ContactList } from "@/components/contact-list";
 import { Dock } from "@/components/dock";
 import { Gallery } from "@/components/gallery";
@@ -39,17 +40,20 @@ export function CompanyView({ business, theme }: { business: Business; theme: Th
       <ThemeStyle theme={theme} />
       <div className="ambient" />
 
-      <section className="relative isolate">
-        <div
-          className="banner"
-          style={business.bannerUrl ? { backgroundImage: `linear-gradient(color-mix(in srgb, var(--color-ink) 62%, transparent), var(--color-ink)), url(${business.bannerUrl})`, backgroundSize: "cover" } : undefined}
-        />
-        <header className="shell flex items-center justify-between py-5">
-          <BackToPortfolio />
-          <ShareButton targets={targets} />
-        </header>
-        <div className="shell @container pt-10 pb-16 md:pt-16 md:pb-20">
-          <Mark monogram={business.monogram} name={business.companyName} logoUrl={business.logoUrl} size={84} />
+      <section>
+        <div className="cover" style={business.bannerUrl ? { backgroundImage: `url("${business.bannerUrl}")` } : undefined}>
+          {!business.bannerUrl && <div className="banner" />}
+          <header className="shell flex items-center justify-between py-5">
+            <BackToPortfolio />
+            <span className="ml-auto"><ShareButton targets={targets} /></span>
+          </header>
+        </div>
+        <div className="shell @container relative pb-14 md:pb-20">
+          <div className="logo-plate">
+            {business.logoUrl
+              ? <Image src={business.logoUrl} alt={`${business.companyName} logo`} width={480} height={240} priority />
+              : <span aria-hidden>{business.monogram}</span>}
+          </div>
           {business.industry && <p className="eyebrow mt-8">{business.industry}</p>}
           <h1 className="company-name mt-4" style={{ "--chars": business.companyName.length } as React.CSSProperties}>{business.companyName}</h1>
           {business.tagline && <p className="mt-4 font-display text-xl text-silver italic md:text-2xl">{business.tagline}</p>}
@@ -173,6 +177,7 @@ export function CompanyView({ business, theme }: { business: Business; theme: Th
             <ContactList
               phone={business.phone}
               whatsapp={business.whatsapp}
+              extraNumbers={business.extraNumbers}
               email={business.email}
               website={business.website}
               address={business.address}

@@ -3,6 +3,7 @@ import { ActionButton } from "@/components/admin/confirm-button";
 import { CopyButton } from "@/components/admin/copy-button";
 import { Area, Block, Field } from "@/components/admin/fields";
 import { AdminForm } from "@/components/admin/form";
+import { Numbers } from "@/components/admin/numbers";
 import { Rows } from "@/components/admin/rows";
 import { ImageUpload } from "@/components/admin/uploads";
 import { deleteMyAccount, newProfileLink, saveProfile } from "@/lib/admin/actions";
@@ -54,6 +55,7 @@ export default async function EditProfile() {
         <Block title="Contact">
           <Field label="Phone" name="phone" type="tel" defaultValue={p.phone ?? ""} />
           <Field label="WhatsApp" name="whatsapp" type="tel" defaultValue={p.whatsapp ?? ""} />
+          <Numbers initial={p.extra_numbers ?? []} />
           <Field label="Email" name="email" inputMode="email" defaultValue={p.email ?? ""} />
           <Field label="LinkedIn" name="linkedin_url" inputMode="url" defaultValue={p.linkedin_url ?? ""} />
           <Area label="Office address" name="office_address" maxLength={300} rows={2} defaultValue={p.office_address ?? ""} />
