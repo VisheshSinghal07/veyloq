@@ -180,4 +180,4 @@
 }
 
 /* On a phone the company's buttons share each line evenly, so none is left stranded. */
-@media (max-width: 639px) { .hero-actions > * { flex: 1 1 calc(50% - 0.75rem); } }
+@media (max-width: 639px) { .hero-actions > * { flex: 1 1 calc(50% - 0.75rem); padding-inline: 0.75rem; white-space: nowrap; } }

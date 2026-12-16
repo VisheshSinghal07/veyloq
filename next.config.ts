@@ -13,6 +13,8 @@ const nextConfig: NextConfig = {
   // Keeps Next.js from treating a parent folder as the project root.
   turbopack: { root: process.cwd() },
   poweredByHeader: false,
+  // The dev badge sits on top of the phone navigation bar.
+  devIndicators: false,
   async headers() {
     return [
       {

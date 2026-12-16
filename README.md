@@ -62,6 +62,16 @@ npm run dev
 
 Sign in at http://localhost:3000/admin with `ADMIN_EMAIL` and `ADMIN_PASSWORD`.
 
+## Which database you are using
+
+| Where | Settings file | Database |
+|---|---|---|
+| `npm run dev` or `npm run build` on this computer | `.env.local` | Local (Docker) |
+| The deployed site | `.env.production` and Vercel | Supabase project |
+
+`.env.local` wins over `.env.production` on your computer, so keep it pointing at
+`http://127.0.0.1:54321`. `npx supabase db push` changes the live database.
+
 ## Publish for real
 
 1. Create a Supabase project.
@@ -140,7 +150,8 @@ against a remote one.
 
 ## Limits to know
 
-- No "forgot password" screen. Reset passwords in the Supabase dashboard.
+- "Forgot password" emails need email sending set up (see above). Without it,
+  reset passwords in the Supabase dashboard.
 - Registration is open: strangers can publish pages on your domain and use your
   storage. There is no moderation screen; remove accounts in the Supabase dashboard.
 - Uploaded images are served at the size uploaded, apart from logos and the

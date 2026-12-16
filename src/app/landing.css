@@ -48,6 +48,9 @@
 .lp-bizcard u { position: absolute; left: 8cqw; bottom: 12.5cqw; width: 30cqw; height: 1px; background: rgb(255 255 255 / 0.22); }
 .lp-bizcard u + u { bottom: 9.5cqw; width: 19cqw; }
 .lp-bizcard small { position: absolute; right: 8cqw; bottom: 8.5cqw; font-size: 2.8cqw; font-weight: 500; letter-spacing: 0.2em; line-height: 1; color: rgb(255 255 255 / 0.4); }
+/* Keeps the card's name clear of the headline's second line. */
+@media (min-width: 641px) { .lp-bizcard { left: 54%; } }
+@media (min-width: 1024px) { .lp-bizcard { left: 58%; } }
 @media (max-width: 640px) { .lp-bizcard em, .lp-bizcard u, .lp-bizcard small { display: none; } }
 
 .lp-card { position: relative; border: 1px solid var(--line); background: rgb(22 22 24 / 0.72); backdrop-filter: blur(14px); padding: 2rem 1.75rem;

@@ -1,3 +1,6 @@
+# Same line endings on every computer
+* text=auto eol=lf
+
 # Never convert line endings in these files
 *.pdf binary
 *.png binary
