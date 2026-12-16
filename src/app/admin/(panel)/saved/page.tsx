@@ -1,13 +1,13 @@
 import { Download, ExternalLink } from "lucide-react";
 import { cookies } from "next/headers";
 import { ActionButton } from "@/components/admin/confirm-button";
+import { Contacts } from "@/components/admin/contacts";
 import { Field } from "@/components/admin/fields";
 import { AdminForm } from "@/components/admin/form";
 import { ScanCard } from "@/components/admin/scan-card";
 import { Mark } from "@/components/mark";
 import { requireMember } from "@/lib/admin/auth";
-import { dismissPending, removeLead, removeSaved, saveFromLink, savePending } from "@/lib/admin/saved";
-import { mailHref } from "@/lib/links";
+import { dismissPending, removeSaved, saveFromLink, savePending } from "@/lib/admin/saved";
 import { assetUrl, toBusiness, toProfile, initials, type BusinessRow, type ProfileRow } from "@/lib/mapping";
 import { pageNumber, PENDING_SAVE } from "@/lib/saved";
 
@@ -41,7 +41,13 @@ export default async function Saved({ searchParams }: { searchParams: Promise<{ 
   const { data: rows } = await supabase
     .from("saved_pages").select("number, kind").eq("user_id", user.id).order("created_at", { ascending: false });
   const { data: leads } = await supabase
-    .from("leads").select("id, name, phone, email, note, source, created_at").eq("account_id", accountId).order("created_at", { ascending: false }).limit(200);
+    .from("leads").select("id, name, phone, email, note, source, created_at").eq("account_id", accountId).order("created_at", { ascending: false }).limit(1000);
+  const { data: me } = await supabase.from("profiles").select("full_name").eq("account_id", accountId).limit(1).maybeSingle();
+  const contacts = (leads ?? []).map(({ created_at, source, ...lead }) => ({
+    ...lead,
+    scanned: source === "scan",
+    date: new Date(created_at).toLocaleDateString("en-IN", { day: "numeric", month: "short", year: "numeric", timeZone: "Asia/Kolkata" }),
+  }));
   const saved = await Promise.all((rows ?? []).map(async (row) => ({ ...row, card: await look(supabase, row.kind, row.number) })));
 
   const waiting = pending && !saved.some((s) => s.number === pending)
@@ -56,22 +62,7 @@ export default async function Saved({ searchParams }: { searchParams: Promise<{ 
 
       <section className="panel p-5 md:p-7">
         <h2 className="block-title">Your contacts</h2>
-        {!leads?.length && <p className="mt-2 text-sm text-silver">No one yet. Visitors can press &ldquo;Share your details&rdquo; on your published pages.</p>}
-        <ul className="mt-2 divide-y divide-white/8">
-          {(leads ?? []).map((lead) => (
-            <li key={lead.id} className="flex flex-wrap items-center gap-3 py-4">
-              <p className="mr-auto min-w-0 text-sm break-words">
-                <span className="block font-semibold">{lead.name}</span>
-                <span className="block text-silver">{[lead.phone, lead.email].filter(Boolean).join(" · ")}</span>
-                {lead.note && <span className="block text-silver">{lead.note}</span>}
-                <span className="block text-xs text-silver/70">{new Date(lead.created_at).toLocaleDateString("en-IN", { day: "numeric", month: "short", year: "numeric", timeZone: "Asia/Kolkata" })} · {lead.source === "scan" ? "Scanned card" : "Shared with you"}</span>
-              </p>
-              {lead.phone && <a className="btn !min-h-10" href={`tel:${lead.phone.replace(/[^\d+]/g, "")}`}>Call</a>}
-              {lead.email && <a className="btn !min-h-10" href={mailHref(lead.email)}>Email</a>}
-              <ActionButton className="btn !min-h-10" action={removeLead.bind(null, lead.id)} question={`Permanently delete ${lead.name}'s details?`}>Delete</ActionButton>
-            </li>
-          ))}
-        </ul>
+        <Contacts contacts={contacts} from={me?.full_name} />
       </section>
 
       <h2 className="block-title">Saved by you</h2>

@@ -6,6 +6,7 @@ import type { Worker } from "tesseract.js";
 import { saveScannedContact } from "@/lib/admin/saved";
 import { mergeCards, parseCard, type Card } from "@/lib/card";
 import { clean, findCard, readCard, toGray, type Gray, type Quad } from "@/lib/card-image";
+import { saveToPhone } from "@/lib/phone-contact";
 import { AdminForm } from "./form";
 import { Field } from "./fields";
 
@@ -62,26 +63,6 @@ type Values = Record<(typeof BOXES)[number]["key"], string>;
 
 const valuesOf = ({ phones, ...card }: Card): Values => ({ ...card, phone: phones[0] ?? "", other_phones: phones.slice(1).join(", ") });
 const cardOf = ({ phone, other_phones, ...values }: Values): Card => ({ ...values, phones: [phone, ...other_phones.split(",")].map((p) => p.trim()).filter(Boolean) });
-
-/** Hands the details to the phone's own contacts app. */
-function download(v: Values) {
-  const safe = (text: string) => text.replace(/\\/g, "\\\\").replace(/([,;])/g, "\\$1").replace(/\r?\n/g, " ");
-  const [first = "", ...rest] = v.name.split(" ");
-  const lines = [
-    "BEGIN:VCARD", "VERSION:3.0",
-    `N:${safe(rest.join(" "))};${safe(first)};;;`, `FN:${safe(v.name)}`,
-    v.company && `ORG:${safe(v.company)}`, v.title && `TITLE:${safe(v.title)}`,
-    ...cardOf(v).phones.map((p) => `TEL;TYPE=CELL:${p.replace(/[^\d+]/g, "")}`),
-    v.email && `EMAIL;TYPE=WORK:${safe(v.email)}`, v.website && `URL:${safe(v.website)}`,
-    v.address && `ADR;TYPE=WORK:;;${safe(v.address)};;;;`,
-    "END:VCARD",
-  ].filter(Boolean);
-  const link = document.createElement("a");
-  link.href = URL.createObjectURL(new Blob([lines.join("\r\n") + "\r\n"], { type: "text/vcard" }));
-  link.download = `${v.name.replace(/[^A-Za-z0-9]+/g, "-") || "contact"}.vcf`;
-  link.click();
-  setTimeout(() => URL.revokeObjectURL(link.href), 1000);
-}
 
 type Photo = { canvas: HTMLCanvasElement; src: string };
 
@@ -224,7 +205,7 @@ export function ScanCard() {
             </div>
           </AdminForm>
           <div className="flex flex-wrap gap-2">
-            <button type="button" className="btn" onClick={() => download(card.values)}><UserPlus size={16} aria-hidden /> Add to phone contacts</button>
+            <button type="button" className="btn" onClick={() => saveToPhone({ ...card.values, phones: cardOf(card.values).phones })}><UserPlus size={16} aria-hidden /> Add to phone contacts</button>
             <label className={`btn cursor-pointer ${busy ? "pointer-events-none opacity-60" : ""}`}>
               <Camera size={16} aria-hidden /> Scan the other side
               <input type="file" accept="image/*" data-side="back" className="sr-only" aria-label="Photo of the other side" disabled={busy}
