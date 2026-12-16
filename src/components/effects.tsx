@@ -18,7 +18,11 @@ export function Effects() {
       },
       { rootMargin: "0px 0px -8% 0px" },
     );
-    document.querySelectorAll("[data-reveal]:not(.in)").forEach((el) => observer.observe(el));
+    const watch = () => document.querySelectorAll("[data-reveal]:not(.in)").forEach((el) => observer.observe(el));
+    watch();
+    // A page behind a loading screen, such as a preview, arrives after this has run.
+    const arrivals = new MutationObserver(watch);
+    arrivals.observe(document.body, { childList: true, subtree: true });
 
     const light = (event: PointerEvent) => {
       const card = (event.target as Element).closest<HTMLElement>(".card");
@@ -31,6 +35,7 @@ export function Effects() {
 
     return () => {
       observer.disconnect();
+      arrivals.disconnect();
       document.removeEventListener("pointermove", light);
     };
   }, [pathname]);
