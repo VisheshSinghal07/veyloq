@@ -21,9 +21,12 @@ import type { Business, Profile } from "@/lib/types";
 type Props = { profile: Profile; companies: Business[]; theme: Theme; companyHref?: (slug: string) => string };
 
 const Credit = () => (
-  <Link href="/" className="flex min-h-11 min-w-0 items-center gap-2 text-xs font-semibold tracking-[0.18em] uppercase">
-    <Diamond size={18} className="flex-none text-gold" aria-hidden />
-    <span className="truncate">Created by VEYLOQ</span>
+  <Link href="/" className="flex min-h-11 flex-none items-center gap-2.5" aria-label="Created by VEYLOQ">
+    <Diamond size={20} className="flex-none text-gold" aria-hidden />
+    <span className="grid leading-none">
+      <span className="text-[0.55rem] font-medium tracking-[0.2em] text-silver uppercase">Created by</span>
+      <span className="mt-1 text-sm font-bold tracking-[0.26em]">VEYLOQ</span>
+    </span>
   </Link>
 );
 
