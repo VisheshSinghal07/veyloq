@@ -1,3 +1,4 @@
+import type { CardLine } from "./card";
 // Cleans up a phone photo of a business card before it is read: find the card, straighten it,
 // even out the light. Works on plain pixel arrays, so it needs nothing from the browser.
 export type Gray = { data: Uint8ClampedArray; width: number; height: number };
@@ -122,8 +123,8 @@ export function flatten(image: Gray, quad: Quad): Gray {
   const side = (a: Point, b: Point) => Math.hypot(a.x - b.x, a.y - b.y);
   const across = Math.max(side(quad[0], quad[1]), side(quad[3], quad[2]), 1);
   const down = Math.max(side(quad[0], quad[3]), side(quad[1], quad[2]), 1);
-  // Reads best with the card about 1200 pixels long.
-  const scale = 1200 / Math.max(across, down);
+  // Small print reads better with the card about 1600 pixels long.
+  const scale = 1600 / Math.max(across, down);
   const width = Math.round(across * scale), height = Math.round(down * scale);
   const [a, b, c, d, e, f, g, h] = homography(width, height, quad);
   const data = new Uint8ClampedArray(width * height);
@@ -146,11 +147,78 @@ export function flatten(image: Gray, quad: Quad): Gray {
 export function clean(image: Gray): Gray {
   const { width, height } = image;
   const dark = percentile(image.data, 0.5) < 115;
-  const upright = dark ? image.data.map((v) => 255 - v) : image.data;
+  // A touch of smoothing: camera grain reads as hundreds of tiny letters.
+  const smooth = blur(image, 1);
+  const upright = dark ? smooth.map((v) => 255 - v) : smooth;
   const paper = blur({ data: upright, width, height }, Math.round(height / 12));
   const even = new Uint8ClampedArray(upright.length);
   for (let i = 0; i < even.length; i++) even[i] = (220 * upright[i]) / Math.max(1, paper[i]);
   const ink = percentile(even, 0.02), page = percentile(even, 0.6);
   for (let i = 0; i < even.length; i++) even[i] = (255 * (even[i] - ink)) / Math.max(40, page - ink);
   return { data: even, width, height };
+}
+
+/** The picture turned clockwise by this many quarters. */
+export function turn({ data, width, height }: Gray, quarters: number): Gray {
+  if (quarters % 4 === 0) return { data, width, height };
+  const sideways = quarters % 2 === 1;
+  const w = sideways ? height : width, h = sideways ? width : height;
+  const out = new Uint8ClampedArray(data.length);
+  for (let y = 0; y < height; y++) {
+    for (let x = 0; x < width; x++) {
+      const [u, v] = quarters % 4 === 1 ? [height - 1 - y, x] : quarters % 4 === 2 ? [width - 1 - x, height - 1 - y] : [y, width - 1 - x];
+      out[v * w + u] = data[y * width + x];
+    }
+  }
+  return { data: out, width: w, height: h };
+}
+
+/** How much of a reading looks like real words. Text read sideways or upside down scores very little. */
+const worth = (lines: CardLine[]) =>
+  lines.flatMap((l) => l.words).reduce((sum, w) => sum + (w.sure >= 60 ? (w.text.match(/[A-Za-z0-9]/g)?.length ?? 0) * (w.sure - 50) : 0), 0);
+
+const clear = (lines: CardLine[]) => {
+  const words = lines.flatMap((l) => l.words);
+  return words.length >= 4 && words.filter((w) => w.sure >= 70).length / words.length >= 0.6;
+};
+
+/** A half-size copy, four times quicker to read. */
+function half({ data, width, height }: Gray): Gray {
+  const w = width >> 1, h = height >> 1;
+  const out = new Uint8ClampedArray(w * h);
+  for (let y = 0; y < h; y++) {
+    for (let x = 0; x < w; x++) {
+      const at = 2 * y * width + 2 * x;
+      out[y * w + x] = (data[at] + data[at + 1] + data[at + width] + data[at + width + 1]) / 4;
+    }
+  }
+  return { data: out, width: w, height: h };
+}
+
+/** Reads a flattened card, trying the other ways up when it does not read well as it lies. */
+export async function readUpright(card: Gray, read: (image: Gray) => Promise<CardLine[]>): Promise<CardLine[]> {
+  const first = await read(card);
+  if (clear(first)) return first;
+  // Which way up is found on small copies, then only that one is read in full.
+  const small = half(card);
+  let best = { quarters: 0, worth: worth(await read(small)) };
+  // A card that lies taller than wide is most likely on its side.
+  for (const quarters of card.height > card.width ? [1, 3, 2] : [2, 1, 3]) {
+    const lines = await read(turn(small, quarters));
+    if (worth(lines) > best.worth) best = { quarters, worth: worth(lines) };
+    if (quarters === best.quarters && clear(lines)) break;
+  }
+  return best.quarters ? read(turn(card, best.quarters)) : first;
+}
+
+/**
+ * Reads the card inside these corners. If that reads badly the corners were probably wrong,
+ * so the whole photo is read as well and the better of the two is kept.
+ */
+export async function readCard(photo: Gray, quad: Quad, read: (image: Gray) => Promise<CardLine[]>): Promise<CardLine[]> {
+  const lines = await readUpright(flatten(photo, quad), read);
+  const right = photo.width - 1, bottom = photo.height - 1;
+  if (clear(lines) || quadArea(quad) > right * bottom * 0.95) return lines;
+  const whole = await readUpright(flatten(photo, [{ x: 0, y: 0 }, { x: right, y: 0 }, { x: right, y: bottom }, { x: 0, y: bottom }]), read);
+  return worth(whole) > worth(lines) ? whole : lines;
 }

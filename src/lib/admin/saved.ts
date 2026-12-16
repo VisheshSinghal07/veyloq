@@ -59,7 +59,9 @@ export async function removeLead(id: string) {
 export async function saveScannedContact(_state: FormState, form: FormData): Promise<FormState> {
   const { supabase, accountId } = await requireMember();
   const get = (name: string, max: number) => String(form.get(name) ?? "").trim().slice(0, max) || null;
-  const [name, phone, email, note] = [get("name", 80), get("phone", 30), get("email", 200), get("note", 500)];
+  const [name, phone, email] = [get("name", 80), get("phone", 30), get("email", 200)];
+  // The rest of the card is kept together in the note.
+  const note = ["title", "company", "other_phones", "website", "address"].map((key) => get(key, 200)).filter(Boolean).join(" · ").slice(0, 500) || null;
   if (!name) return { ok: false, message: "Enter a name." };
   if (!phone && !email) return { ok: false, message: "Add a phone number or an email address." };
   const { error } = await supabase.from("leads").insert({ account_id: accountId, name, phone, email, note, source: "scan" });

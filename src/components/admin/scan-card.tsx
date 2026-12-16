@@ -1,11 +1,11 @@
 "use client";
 
-import { Camera, RotateCw } from "lucide-react";
+import { Camera, ImageIcon, RotateCw, UserPlus } from "lucide-react";
 import { useEffect, useRef, useState } from "react";
 import type { Worker } from "tesseract.js";
 import { saveScannedContact } from "@/lib/admin/saved";
-import { parseCard } from "@/lib/card";
-import { clean, findCard, flatten, toGray, type Gray, type Quad } from "@/lib/card-image";
+import { mergeCards, parseCard, type Card } from "@/lib/card";
+import { clean, findCard, readCard, toGray, type Gray, type Quad } from "@/lib/card-image";
 import { AdminForm } from "./form";
 import { Field } from "./fields";
 
@@ -48,6 +48,41 @@ function locate(photo: HTMLCanvasElement): { quad: Quad; found: boolean } {
   return { quad: quad.map((p) => ({ x: p.x / small.width, y: p.y / small.height })) as Quad, found: !!found };
 }
 
+const BOXES = [
+  { key: "name", label: "Name", max: 80 },
+  { key: "title", label: "Job title", max: 100 },
+  { key: "company", label: "Company", max: 100 },
+  { key: "phone", label: "Phone", max: 30, type: "tel" },
+  { key: "other_phones", label: "Other numbers", max: 100, type: "tel" },
+  { key: "email", label: "Email", max: 200, mode: "email" },
+  { key: "website", label: "Website", max: 120, mode: "url" },
+  { key: "address", label: "Address", max: 200 },
+] as const;
+type Values = Record<(typeof BOXES)[number]["key"], string>;
+
+const valuesOf = ({ phones, ...card }: Card): Values => ({ ...card, phone: phones[0] ?? "", other_phones: phones.slice(1).join(", ") });
+const cardOf = ({ phone, other_phones, ...values }: Values): Card => ({ ...values, phones: [phone, ...other_phones.split(",")].map((p) => p.trim()).filter(Boolean) });
+
+/** Hands the details to the phone's own contacts app. */
+function download(v: Values) {
+  const safe = (text: string) => text.replace(/\\/g, "\\\\").replace(/([,;])/g, "\\$1").replace(/\r?\n/g, " ");
+  const [first = "", ...rest] = v.name.split(" ");
+  const lines = [
+    "BEGIN:VCARD", "VERSION:3.0",
+    `N:${safe(rest.join(" "))};${safe(first)};;;`, `FN:${safe(v.name)}`,
+    v.company && `ORG:${safe(v.company)}`, v.title && `TITLE:${safe(v.title)}`,
+    ...cardOf(v).phones.map((p) => `TEL;TYPE=CELL:${p.replace(/[^\d+]/g, "")}`),
+    v.email && `EMAIL;TYPE=WORK:${safe(v.email)}`, v.website && `URL:${safe(v.website)}`,
+    v.address && `ADR;TYPE=WORK:;;${safe(v.address)};;;;`,
+    "END:VCARD",
+  ].filter(Boolean);
+  const link = document.createElement("a");
+  link.href = URL.createObjectURL(new Blob([lines.join("\r\n") + "\r\n"], { type: "text/vcard" }));
+  link.download = `${v.name.replace(/[^A-Za-z0-9]+/g, "-") || "contact"}.vcf`;
+  link.click();
+  setTimeout(() => URL.revokeObjectURL(link.href), 1000);
+}
+
 type Photo = { canvas: HTMLCanvasElement; src: string };
 
 /** Reads a paper card on this device. The photo is never uploaded. */
@@ -56,7 +91,9 @@ export function ScanCard() {
   const [message, setMessage] = useState("");
   const [photo, setPhoto] = useState<Photo>();
   const [quad, setQuad] = useState<Quad>();
-  const [card, setCard] = useState<{ id: number; fields: ReturnType<typeof parseCard> }>();
+  const [card, setCard] = useState<{ id: number; values: Values }>();
+  // Kept while the other side is photographed, so its details are added to these.
+  const front = useRef<Card>(null);
   const worker = useRef<Promise<Worker>>(null);
   const frame = useRef<HTMLDivElement>(null);
 
@@ -69,17 +106,20 @@ export function ScanCard() {
     try {
       worker.current ??= import("tesseract.js").then(({ createWorker }) =>
         createWorker("eng", 1, { workerPath: "/ocr/worker.min.js", corePath: "/ocr/core", langPath: "/ocr", workerBlobURL: false }));
+      const reader = await worker.current;
       const inPhoto = corners.map((p) => ({ x: p.x * canvas.width, y: p.y * canvas.height })) as Quad;
-      const flat = canvasOf(clean(flatten(grayOf(canvas), inPhoto)));
-      const { data } = await (await worker.current).recognize(flat, {}, { blocks: true });
-      const lines = (data.blocks ?? []).flatMap((b) => b.paragraphs.flatMap((p) => p.lines)).map((l) => ({
-        size: l.bbox.y1 - l.bbox.y0,
-        words: l.words.map((w) => ({ text: w.text, sure: w.confidence })),
-      }));
-      const fields = parseCard(lines);
-      setCard({ id: Date.now(), fields });
+      const lines = await readCard(grayOf(canvas), inPhoto, async (flat) => {
+        const { data } = await reader.recognize(canvasOf(clean(flat)), {}, { blocks: true });
+        return (data.blocks ?? []).flatMap((b) => b.paragraphs.flatMap((p) => p.lines)).map((l) => ({
+          size: l.bbox.y1 - l.bbox.y0,
+          words: l.words.map((w) => ({ text: w.text, sure: w.confidence })),
+        }));
+      });
+      const found = parseCard(lines);
+      const values = valuesOf(front.current ? mergeCards(front.current, found) : found);
+      setCard({ id: Date.now(), values });
       setMessage(
-        fields.name || fields.phone || fields.email
+        values.name || values.phone || values.email
           ? "Check the details, correct anything wrong, then save."
           : "Not much could be read. Drag the dots to the card's corners and read again, or take a closer, sharper photo.",
       );
@@ -104,6 +144,7 @@ export function ScanCard() {
     const file = input.files?.[0];
     input.value = "";
     if (!file) return;
+    if (input.dataset.side !== "back") front.current = null;
     try {
       show(copy(await createImageBitmap(file), 2200));
     } catch {
@@ -122,10 +163,14 @@ export function ScanCard() {
       <p className="text-sm text-silver">
         Lay the card flat on a plain surface and fill most of the picture with it. It is read on your device and not uploaded. English text only.
       </p>
-      <label className={`btn btn-primary cursor-pointer justify-self-start ${busy ? "pointer-events-none opacity-60" : ""}`}>
-        <Camera size={16} /> {busy ? "Reading…" : photo ? "Another photo" : "Choose or take a photo"}
-        <input type="file" accept="image/*" className="sr-only" aria-label="Card photo" disabled={busy} onChange={(e) => choose(e.target)} />
-      </label>
+      <div className="flex flex-wrap gap-2">
+        {[{ label: busy ? "Reading…" : "Take photo", icon: Camera, camera: true }, { label: "Choose photo", icon: ImageIcon, camera: false }].map(({ label, icon: Icon, camera }) => (
+          <label key={String(camera)} className={`btn cursor-pointer ${camera ? "btn-primary" : ""} ${busy ? "pointer-events-none opacity-60" : ""}`}>
+            <Icon size={16} aria-hidden /> {label}
+            <input type="file" accept="image/*" capture={camera ? "environment" : undefined} className="sr-only" aria-label={camera ? "Take a card photo" : "Choose a card photo"} disabled={busy} onChange={(e) => choose(e.target)} />
+          </label>
+        ))}
+      </div>
       {photo && quad && (
         <div className="grid gap-3">
           <div ref={frame} className="scan-frame" style={{ width: `min(100% - 1.2rem, ${(26 * photo.canvas.width) / photo.canvas.height}rem)` }}>
@@ -167,16 +212,25 @@ export function ScanCard() {
       )}
       <p role="status" className="text-sm text-champagne">{message}</p>
       {card && (
-        // A new key shows the next card's details in fresh boxes.
-        <div key={card.id}>
+        <div key={card.id} className="grid gap-4">
           <AdminForm action={saveScannedContact} submit="Save contact">
             <div className="grid gap-4 md:grid-cols-2">
-              <Field label="Name" name="name" required maxLength={80} defaultValue={card.fields.name} />
-              <Field label="Phone" name="phone" type="tel" maxLength={30} defaultValue={card.fields.phone} />
-              <Field label="Email" name="email" inputMode="email" maxLength={200} defaultValue={card.fields.email} />
-              <Field label="Note" name="note" maxLength={500} defaultValue={card.fields.note} />
+              {BOXES.map((box) => (
+                <Field key={box.key} label={box.label} name={box.key} maxLength={box.max} required={box.key === "name"}
+                  type={"type" in box ? box.type : undefined} inputMode={"mode" in box ? box.mode : undefined}
+                  value={card.values[box.key]}
+                  onChange={(e) => setCard({ ...card, values: { ...card.values, [box.key]: e.target.value } })} />
+              ))}
             </div>
           </AdminForm>
+          <div className="flex flex-wrap gap-2">
+            <button type="button" className="btn" onClick={() => download(card.values)}><UserPlus size={16} aria-hidden /> Add to phone contacts</button>
+            <label className={`btn cursor-pointer ${busy ? "pointer-events-none opacity-60" : ""}`}>
+              <Camera size={16} aria-hidden /> Scan the other side
+              <input type="file" accept="image/*" data-side="back" className="sr-only" aria-label="Photo of the other side" disabled={busy}
+                onChange={(e) => { front.current = cardOf(card.values); void choose(e.target); }} />
+            </label>
+          </div>
         </div>
       )}
     </section>
