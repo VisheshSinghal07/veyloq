@@ -116,10 +116,12 @@ export function MasterView({ profile, companies, theme, companyHref = (slug) => 
                 >
                   <Link href={companyHref(company.slug)} className={single ? "card venture venture-wide" : "card venture"}>
                     <span className="venture-cover" style={company.bannerUrl ? { backgroundImage: `url("${company.bannerUrl}")` } : undefined}>
-                      {!company.bannerUrl && <span aria-hidden>{company.monogram}</span>}
+                      {!company.bannerUrl && (company.logoUrl
+                        ? <Image className="venture-logo" src={company.logoUrl} alt={`${company.companyName} logo`} width={480} height={320} />
+                        : <span aria-hidden>{company.monogram}</span>)}
                     </span>
                     <span className="venture-body">
-                      {(company.bannerUrl || company.logoUrl) && (
+                      {company.bannerUrl && (
                         <Mark monogram={company.monogram} name={company.companyName} logoUrl={company.logoUrl} size={64} />
                       )}
                       {company.industry && <span className="eyebrow mt-5">{company.industry}</span>}
