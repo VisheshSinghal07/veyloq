@@ -1,0 +1,175 @@
+// Fictional content for stage 1. Replace with real details, or load it from Supabase in stage 2.
+// Phone numbers are deliberately unreachable and addresses use example.com.
+import type { Business, Profile } from "./types.ts";
+
+export const profile: Profile = {
+  handle: "1000000000",
+  fullName: "Aarav Mehta",
+  designation: "Founder & Chairman, Mehta Group",
+  headline: "Building Businesses. Creating Opportunities.",
+  statement:
+    "Five companies, one standard: do the work properly, keep our word, and build things that outlast us.",
+  groupName: "Mehta Group",
+  background:
+    "What began as a single trading desk is now a group working across property, logistics, food, textiles and technology. Each company has its own leadership and identity, and all share the same principles.",
+  interests: ["Real estate", "Supply chains", "Food manufacturing", "Textiles", "Technology"],
+  achievements: [
+    { value: "25+", label: "Years in business" },
+    { value: "5", label: "Operating companies" },
+    { value: "400+", label: "People employed" },
+  ],
+  phone: "+91 00000 00000",
+  whatsapp: "+91 00000 00000",
+  email: "chairman@example.com",
+  linkedinUrl: "https://example.com/linkedin",
+  officeAddress: "Level 9, Sample Tower, Mumbai 400001",
+};
+
+const address = "Level 9, Sample Tower, Mumbai 400001";
+const mapsUrl = "https://www.google.com/maps/search/?api=1&query=Mumbai+400001";
+const links: Business["links"] = [
+  { platform: "LinkedIn", url: "https://example.com/linkedin" },
+  { platform: "Instagram", url: "https://example.com/instagram" },
+];
+const base = { address, mapsUrl, links, status: "published", showOnMaster: true } as const;
+
+export const businesses: Business[] = [
+  {
+    ...base,
+    slug: "1000000001",
+    companyName: "Aurelia Estates",
+    monogram: "AE",
+    tagline: "Addresses of lasting worth",
+    description: "Residential and commercial developments designed to age well.",
+    about:
+      "Aurelia Estates develops homes and workplaces in growing neighbourhoods. We take on a small number of projects at a time so each one gets proper attention, from land selection to handover.",
+    industry: "Real Estate",
+    highlights: ["Clear titles and documentation", "In-house project management", "After-handover support"],
+    website: "https://example.com/aurelia",
+    email: "hello.aurelia@example.com",
+    phone: "+91 00000 00001",
+    whatsapp: "+91 00000 00001",
+    colours: { primary: "#d4b57a", secondary: "#2b2112" },
+    offeringsTitle: "What we build",
+    gallery: [],
+    team: [],
+    offerings: [
+      { name: "Residences", description: "Low-density apartments and villas." },
+      { name: "Business spaces", description: "Offices and retail frontage." },
+      { name: "Joint development", description: "Partnerships with land owners." },
+    ],
+    documents: [
+      { name: "Project brochure", type: "brochure", url: "/documents/aurelia-estates-brochure.pdf" },
+      { name: "Company profile", type: "company_profile", url: "/documents/aurelia-estates-profile.pdf" },
+    ],
+    certifications: ["RERA registered (sample entry)"],
+  },
+  {
+    ...base,
+    slug: "1000000002",
+    companyName: "Meridian Freight",
+    monogram: "MF",
+    tagline: "Distance, handled",
+    description: "Road freight and warehousing with shipments you can follow.",
+    about:
+      "Meridian Freight moves goods for manufacturers and distributors. Our teams plan routes, run warehouses and keep customers informed from pickup to delivery.",
+    industry: "Logistics",
+    highlights: ["Scheduled and full-load services", "Managed warehousing", "Shipment status updates"],
+    website: "https://example.com/meridian",
+    email: "desk.meridian@example.com",
+    phone: "+91 00000 00002",
+    whatsapp: "+91 00000 00002",
+    colours: { primary: "#6f9bff", secondary: "#0b1a3d" },
+    offeringsTitle: "Services",
+    gallery: [],
+    team: [],
+    offerings: [
+      { name: "Full truckload", description: "Dedicated vehicles, direct routes." },
+      { name: "Part load", description: "Consolidated shipments at lower cost." },
+      { name: "Warehousing", description: "Storage, picking and dispatch." },
+    ],
+    documents: [{ name: "Company profile", type: "company_profile", url: "/documents/meridian-freight-profile.pdf" }],
+    certifications: ["ISO 9001 (sample entry)"],
+  },
+  {
+    ...base,
+    slug: "1000000003",
+    companyName: "Solstice Foods",
+    monogram: "SF",
+    tagline: "Honest ingredients, made well",
+    description: "Packaged staples and specialty foods for retail and hospitality.",
+    about:
+      "Solstice Foods sources from growers we know and processes in small, controlled batches. We supply retailers, hotels and private-label partners.",
+    industry: "Food Manufacturing",
+    highlights: ["Traceable sourcing", "Batch quality testing", "Private-label capability"],
+    website: "https://example.com/solstice",
+    email: "orders.solstice@example.com",
+    phone: "+91 00000 00003",
+    whatsapp: "+91 00000 00003",
+    colours: { primary: "#e8955c", secondary: "#33160c" },
+    offeringsTitle: "Product range",
+    gallery: [],
+    team: [],
+    offerings: [
+      { name: "Spices & blends", description: "Whole and ground, single origin." },
+      { name: "Grains & pulses", description: "Cleaned, graded and packed." },
+      { name: "Private label", description: "Your brand, our production." },
+    ],
+    documents: [{ name: "Product catalogue", type: "catalogue", url: "/documents/solstice-foods-catalogue.pdf" }],
+    certifications: ["FSSAI licence (sample entry)", "HACCP (sample entry)"],
+  },
+  {
+    ...base,
+    slug: "1000000004",
+    companyName: "Kairo Textiles",
+    monogram: "KT",
+    tagline: "Cloth with character",
+    description: "Woven and finished fabrics for fashion and home brands.",
+    about:
+      "Kairo Textiles weaves and finishes fabric for designers and home furnishing brands, from first sample to repeat production.",
+    industry: "Textiles",
+    highlights: ["Sampling in-house", "Consistent shade matching", "Flexible order sizes"],
+    website: "https://example.com/kairo",
+    email: "studio.kairo@example.com",
+    phone: "+91 00000 00004",
+    whatsapp: "+91 00000 00004",
+    colours: { primary: "#c98bb0", secondary: "#2c1027" },
+    offeringsTitle: "Collections",
+    gallery: [],
+    team: [],
+    offerings: [
+      { name: "Fine cottons", description: "Shirting and dress weights." },
+      { name: "Linen blends", description: "Relaxed texture, easy care." },
+      { name: "Home furnishing", description: "Upholstery and drapery." },
+    ],
+    documents: [{ name: "Collection catalogue", type: "catalogue", url: "/documents/kairo-textiles-catalogue.pdf" }],
+    certifications: [],
+  },
+  {
+    ...base,
+    slug: "1000000005",
+    companyName: "Nexora Digital",
+    monogram: "ND",
+    tagline: "Software that earns its place",
+    description: "Practical software and automation for growing companies.",
+    about:
+      "Nexora Digital builds internal tools, websites and automations. We start from the daily work people do and remove the slow parts.",
+    industry: "Technology",
+    highlights: ["Business process automation", "Web and mobile development", "Ongoing support"],
+    website: "https://example.com/nexora",
+    email: "team.nexora@example.com",
+    phone: "+91 00000 00005",
+    whatsapp: "+91 00000 00005",
+    colours: { primary: "#57d6c4", secondary: "#06282b" },
+    offeringsTitle: "Services",
+    gallery: [],
+    team: [],
+    offerings: [
+      { name: "Automation", description: "Replace repetitive manual steps." },
+      { name: "Product builds", description: "From first screen to launch." },
+      { name: "Care plans", description: "Monitoring, fixes and updates." },
+    ],
+    documents: [{ name: "Services brochure", type: "brochure", url: "/documents/nexora-digital-brochure.pdf" }],
+    certifications: [],
+  },
+];
