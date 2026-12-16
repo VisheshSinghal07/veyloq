@@ -154,8 +154,8 @@ against a remote one.
   reset passwords in the Supabase dashboard.
 - Registration is open: strangers can publish pages on your domain and use your
   storage. There is no moderation screen; remove accounts in the Supabase dashboard.
-- Uploaded images are served at the size uploaded, apart from logos and the
-  portrait. Keep banners around 1600 px wide.
+- Large images are shrunk to 1600 px on their longest side before upload.
+  Images uploaded earlier stay as they are.
 - Logos in link previews must be PNG or JPG. WebP logos show the monogram there.
 - Visit counts can be inflated by anyone who calls the counting function. Add
   rate limiting before relying on them.
