@@ -13,7 +13,7 @@ export type ProfileRow = {
   headline: string | null; statement: string | null; group_name: string | null; background: string | null;
   interests: string[]; achievements: { value: string; label: string }[]; photo_path: string | null;
   phone: string | null; whatsapp: string | null; email: string | null; linkedin_url: string | null;
-  office_address: string | null; status: Business["status"]; extra_numbers?: PhoneNumber[];
+  office_address: string | null; status: Business["status"]; extra_numbers?: PhoneNumber[]; group_logo_path?: string | null;
 };
 
 export type DocumentRow = {
@@ -50,6 +50,7 @@ export function toProfile(row: ProfileRow): Profile {
     headline: row.headline ?? "",
     statement: row.statement ?? "",
     groupName: row.group_name ?? row.full_name,
+    group: row.group_name ? { logoUrl: assetUrl(row.group_logo_path ?? null) } : undefined,
     background: row.background ?? "",
     interests: row.interests,
     achievements: row.achievements,

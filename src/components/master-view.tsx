@@ -1,4 +1,4 @@
-import { ArrowDown, ArrowUpRight, Download, Link2, Mail, MessageCircle, Phone } from "lucide-react";
+import { Diamond, ArrowDown, ArrowUpRight, Download, Link2, Mail, MessageCircle, Phone } from "lucide-react";
 import Image from "next/image";
 import Link from "next/link";
 import { ContactList } from "@/components/contact-list";
@@ -19,6 +19,13 @@ import { brandVars, type Theme } from "@/lib/theme";
 import type { Business, Profile } from "@/lib/types";
 
 type Props = { profile: Profile; companies: Business[]; theme: Theme; companyHref?: (slug: string) => string };
+
+const Credit = () => (
+  <Link href="/" className="flex min-h-11 min-w-0 items-center gap-2 text-xs font-semibold tracking-[0.18em] uppercase">
+    <Diamond size={18} className="flex-none text-gold" aria-hidden />
+    <span className="truncate">Created by VEYLOQ</span>
+  </Link>
+);
 
 export function MasterView({ profile, companies, theme, companyHref = (slug) => `/${slug}` }: Props) {
   const monogram = initials(profile.fullName);
@@ -49,10 +56,14 @@ export function MasterView({ profile, companies, theme, companyHref = (slug) => 
       <div className="ambient" />
 
       <header className="shell flex items-center justify-between py-5">
-        <span className="flex min-w-0 items-center gap-3">
-          <Mark monogram={monogram} name={profile.fullName} size={40} />
-          <span className="truncate text-xs font-semibold tracking-[0.24em] uppercase">{profile.groupName || profile.fullName}</span>
-        </span>
+        {profile.group ? (
+          <span className="flex min-w-0 items-center gap-3">
+            <Mark monogram={initials(profile.groupName)} name={profile.groupName} logoUrl={profile.group.logoUrl} size={40} />
+            <span className="truncate text-xs font-semibold tracking-[0.24em] uppercase">{profile.groupName}</span>
+          </span>
+        ) : (
+          <Credit />
+        )}
         <ShareButton targets={targets} />
       </header>
 
@@ -182,6 +193,9 @@ export function MasterView({ profile, companies, theme, companyHref = (slug) => 
           </div>
         </Section>
       </main>
+
+      {/* Without a group the credit is already at the top. */}
+      {profile.group && <footer className="shell flex justify-center pt-4 pb-10"><Credit /></footer>}
 
       <SampleNotice />
       <TrackTaps number={profile.handle} />

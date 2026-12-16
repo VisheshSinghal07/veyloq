@@ -8,7 +8,7 @@ import { addDocument, setImage } from "@/lib/admin/actions";
 import { DOCUMENT_TYPES } from "@/lib/admin/schema";
 import { upload, uploadImage } from "@/lib/upload";
 
-type ImageProps = { kind: "logo" | "banner" | "photo" | "member"; id: string; folder: string; label: string; current?: string };
+type ImageProps = { kind: "logo" | "banner" | "photo" | "member" | "group_logo"; id: string; folder: string; label: string; current?: string };
 
 export function ImageUpload({ kind, id, folder, label, current }: ImageProps) {
   const [message, setMessage] = useState("");

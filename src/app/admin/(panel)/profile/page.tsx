@@ -31,8 +31,12 @@ export default async function EditProfile() {
         <ActionButton action={newProfileLink} question="Make a new link? The old link and QR code will stop working.">New link</ActionButton>
       </section>
 
-      <section className="panel grid p-5 md:p-7">
+      <section className="panel grid gap-5 p-5 md:grid-cols-2 md:p-7">
         <ImageUpload kind="photo" id={p.id} folder={`${accountId}/profile`} label="Photograph" current={assetUrl(p.photo_path)} />
+        <div className="grid content-start gap-2">
+          <ImageUpload kind="group_logo" id={p.id} folder={`${accountId}/profile`} label="Group logo" current={assetUrl(p.group_logo_path ?? null)} />
+          <span className="hint">Shown at the top left with your group name. Add the group name below.</span>
+        </div>
       </section>
 
       <AdminForm action={saveProfile} submit="Save profile" sticky>

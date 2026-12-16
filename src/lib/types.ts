@@ -7,6 +7,8 @@ export type Profile = {
   headline: string;
   statement: string;
   groupName: string;
+  /** Set only when the owner has named a group; groupName falls back to their own name. */
+  group?: { logoUrl?: string };
   background: string;
   interests: string[];
   achievements: { value: string; label: string }[];

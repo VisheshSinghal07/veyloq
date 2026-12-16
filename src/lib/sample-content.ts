@@ -10,6 +10,7 @@ export const profile: Profile = {
   statement:
     "Five companies, one standard: do the work properly, keep our word, and build things that outlast us.",
   groupName: "Mehta Group",
+  group: {},
   background:
     "What began as a single trading desk is now a group working across property, logistics, food, textiles and technology. Each company has its own leadership and identity, and all share the same principles.",
   interests: ["Real estate", "Supply chains", "Food manufacturing", "Textiles", "Technology"],

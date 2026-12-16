@@ -198,14 +198,14 @@ export async function deleteCompany(id: string) {
   redirect("/admin/companies");
 }
 
-const imageKind = z.enum(["logo", "banner", "photo", "member"]);
+const imageKind = z.enum(["logo", "banner", "photo", "member", "group_logo"]);
 
 /** Records an uploaded logo, banner or portrait, or clears it when path is null. */
-export async function setImage(kind: "logo" | "banner" | "photo" | "member", id: string, path: string | null): Promise<FormState> {
+export async function setImage(kind: "logo" | "banner" | "photo" | "member" | "group_logo", id: string, path: string | null): Promise<FormState> {
   imageKind.parse(kind);
   const { supabase, accountId } = await requireMember();
   if (path !== null && (!path.startsWith(`${accountId}/`) || path.includes(".."))) return fail("That file is not in your account.");
-  const table = kind === "photo" ? "profiles" : kind === "member" ? "team_members" : "businesses";
+  const table = kind === "photo" || kind === "group_logo" ? "profiles" : kind === "member" ? "team_members" : "businesses";
   const column = kind === "member" ? "photo_path" : `${kind}_path`;
   const { data: row } = await supabase.from(table).select(column).eq("id", uuid.parse(id)).eq("account_id", accountId).maybeSingle();
   if (!row) return fail("Not found.");
