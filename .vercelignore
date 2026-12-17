@@ -6,3 +6,6 @@ node_modules
 .claude
 /supabase
 /public/documents
+
+# The phone app is built separately
+/mobile

@@ -1,6 +1,7 @@
 import { ExternalLink, LogOut } from "lucide-react";
 import { cookies } from "next/headers";
 import Link from "next/link";
+import { AppPages } from "@/components/admin/app-pages";
 import { AdminNav, PendingSave } from "@/components/admin/nav";
 import { Tour } from "@/components/admin/tour";
 import { ThemeStyle } from "@/components/theme-style";
@@ -16,7 +17,14 @@ const Logo = () => (
 
 export default async function PanelLayout({ children }: { children: React.ReactNode }) {
   const { supabase, user, accountId } = await requireMember();
-  const { data: profile } = await supabase.from("profiles").select("handle, status").eq("account_id", accountId).limit(1).maybeSingle();
+  const [{ data: profile }, { data: companies }] = await Promise.all([
+    supabase.from("profiles").select("handle, status").eq("account_id", accountId).limit(1).maybeSingle(),
+    supabase.from("businesses").select("company_name, slug, status").eq("account_id", accountId).neq("status", "archived").order("sort_order"),
+  ]);
+  const pages = [
+    ...(profile ? [{ name: "My business profile", path: `/u/${profile.handle}`, live: profile.status === "published" }] : []),
+    ...(companies ?? []).map((c) => ({ name: c.company_name, path: `/${c.slug}`, live: c.status === "published" })),
+  ];
   const waiting = (await cookies()).has(PENDING_SAVE);
   const site = profile?.status === "published" ? `/u/${profile.handle}` : null;
   const actions = (
@@ -29,6 +37,7 @@ export default async function PanelLayout({ children }: { children: React.ReactN
   return (
     <div className="admin">
       <ThemeStyle theme={DEFAULT_THEME} />
+      <AppPages pages={pages} />
       <aside className="admin-side">
         <Logo />
         <AdminNav />
