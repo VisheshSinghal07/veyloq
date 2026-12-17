@@ -2,14 +2,11 @@
 import { ArrowRight, Contact, FileText, Globe, Image as Photos, LayoutGrid, MessageCircle, Nfc, Palette, QrCode, ScanLine, Users, Video } from "lucide-react";
 import Image from "next/image";
 import Link from "next/link";
+import { Film } from "./film";
 
-function Film({ name, label }: { name: "platform" | "nfc"; label: string }) {
-  return (
-    <video className="lp-film" controls muted playsInline preload="none" poster={`/media/${name}.jpg`} aria-label={label} data-reveal>
-      <source src={`/media/${name}.mp4`} type="video/mp4" />
-    </video>
-  );
-}
+// Where each scene starts, in seconds.
+const tour = [["Intro", 0], ["Profile", 3.8], ["Companies", 13.3], ["Share", 23.3], ["Dashboard", 28.3], ["Contacts", 33.3], ["Style", 38.8], ["Demo", 43.3]] as const;
+const tapping = [["Intro", 0], ["The card", 3.4], ["The tap", 8.9], ["Your page", 16.4], ["Updates", 22.9]] as const;
 
 const inside = [
   { icon: Users, name: "Your introduction", text: "Photo, role, a short statement, your story, interests and the figures you are proud of." },
@@ -48,8 +45,8 @@ export function Watch() {
       <p className="lp-kicker" data-reveal>{"// Watch"}</p>
       <h2 className="lp-h2" data-reveal>See it working</h2>
       <p className="lp-lead" data-reveal>A short tour of a profile, its company pages and the dashboard behind them. Then try the demo yourself.</p>
-      <Film name="platform" label="Video tour of VEYLOQ" />
-      <div className="mt-6 flex flex-wrap gap-3" data-reveal>
+      <Film name="platform" label="Video tour of VEYLOQ" chapters={tour} />
+      <div className="mx-auto mt-8 flex max-w-[64rem] flex-wrap justify-center gap-3" data-reveal>
         <Link href="/demo" className="lp-btn lp-btn-gold">Open the live demo <ArrowRight className="size-4" /></Link>
         <Link href="/register" className="lp-btn">Create your page <ArrowRight className="size-4" /></Link>
       </div>
@@ -78,7 +75,7 @@ export function Details() {
         <p className="lp-kicker" data-reveal><Nfc className="mr-2 inline size-4" aria-hidden />{"// NFC cards"}</p>
         <h2 className="lp-h2" data-reveal>Tap a card,<br />open your page</h2>
         <p className="lp-lead" data-reveal>Put your VEYLOQ link on an NFC card. A tap on a phone opens your page, with nothing to type and nothing to install.</p>
-        <Film name="nfc" label="Video showing an NFC card opening a VEYLOQ page" />
+        <Film name="nfc" label="Video showing an NFC card opening a VEYLOQ page" chapters={tapping} />
         <ol className="lp-points">
           {[["Get a blank card", "Any NFC card or tag that stores a web link."], ["Write your link once", "Copy it from the Share tab into a free NFC writing app."], ["Tap to share", "Hold the card to a phone. Update your page whenever you like."]].map(([name, text], i) => (
             <li key={name} data-reveal><strong>0{i + 1}</strong><h3>{name}</h3><p>{text}</p></li>
