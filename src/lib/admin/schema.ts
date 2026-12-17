@@ -1,5 +1,8 @@
 import { z } from "zod";
 
+// The browser refuses code built from text (see the policy in next.config), so zod is told not to try.
+z.config({ jitless: true });
+
 export const PLATFORMS = ["LinkedIn", "Instagram", "Facebook", "YouTube", "X"] as const;
 export const DOCUMENT_TYPES = ["catalogue", "brochure", "company_profile", "certification", "other"] as const;
 const text = (max: number) => z.string().trim().max(max, `Keep this under ${max} characters`);

@@ -2,13 +2,14 @@
 // Pages and actions check again on the server, and the database enforces access itself.
 import { createServerClient } from "@supabase/ssr";
 import { NextResponse, type NextRequest } from "next/server";
-import { HAS_SUPABASE, SUPABASE_KEY, SUPABASE_URL } from "@/lib/env";
+import { COOKIE_OPTIONS, HAS_SUPABASE, SUPABASE_KEY, SUPABASE_URL } from "@/lib/env";
 
 export async function proxy(request: NextRequest) {
   if (!HAS_SUPABASE) return NextResponse.next();
   let response = NextResponse.next({ request });
 
   const supabase = createServerClient(SUPABASE_URL, SUPABASE_KEY, {
+    cookieOptions: COOKIE_OPTIONS,
     cookies: {
       getAll: () => request.cookies.getAll(),
       setAll: (list) => {
