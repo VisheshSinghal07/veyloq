@@ -14,14 +14,18 @@
 .lp-nav { display: flex; align-items: center; gap: clamp(1rem, 2.5vw, 1.75rem); white-space: nowrap; }
 .lp-nav > a:not(.lp-btn) { font-size: 0.78rem; letter-spacing: 0.14em; text-transform: uppercase; color: #9a9ea8; transition: color 0.2s ease; }
 .lp-nav > a:not(.lp-btn):hover { color: #fff; }
-/* The section links: a swipeable row under the header on phones, in the header on wide screens. */
-.lp-tabs { display: flex; gap: 0.35rem; overflow-x: auto; scrollbar-width: none; padding-bottom: 0.75rem; white-space: nowrap; }
-.lp-tabs a { flex: 1 0 auto; display: grid; place-items: center; min-height: 2.5rem; padding-inline: 0.45rem; border: 1px solid var(--line);
-  font-size: 0.64rem; letter-spacing: 0.08em; text-transform: uppercase; color: #c3c6cd; transition: color 0.2s ease, border-color 0.2s ease; }
-.lp-tabs a:hover { color: #fff; border-color: var(--gold); }
-@media (min-width: 1100px) {
-  .lp-tabs { position: absolute; left: 50%; top: 50%; translate: -50% -50%; width: auto; padding: 0; gap: 1.75rem; }
-  .lp-tabs a { border: 0; padding: 0; font-size: 0.78rem; color: #9a9ea8; }
+/* The section links on phones: a quiet line of words under the header. */
+.lp-tabs { display: flex; justify-content: space-between; gap: 0.9rem; max-width: min(100% - 2.5rem, 34rem); overflow-x: auto; scrollbar-width: none; white-space: nowrap; border-top: 1px solid var(--line); }
+.lp-tabs a { position: relative; flex: none; display: grid; place-items: center; min-height: 2.75rem;
+  font-size: 0.66rem; font-weight: 700; letter-spacing: 0.14em; text-transform: uppercase; color: #a9adb6; transition: color 0.2s ease; }
+.lp-tabs a::after { content: ""; position: absolute; left: 0; right: 0; bottom: 0; height: 2px; background: var(--gold); scale: 0 1; transition: scale 0.25s ease; }
+.lp-tabs a:hover, .lp-tabs a:active { color: #fff; }
+.lp-tabs a:hover::after, .lp-tabs a:active::after { scale: 1 1; }
+/* Wide screens keep them in the header, beside Sign in. */
+.lp-nav > a.lp-section-link { display: none; }
+@media (min-width: 900px) {
+  .lp-nav > a.lp-section-link { display: inline; }
+  .lp-tabs { display: none; }
 }
 
 .lp-btn { display: inline-flex; align-items: center; justify-content: space-between; gap: 1.5rem; min-height: 2.75rem; padding: 0 1.4rem; cursor: pointer;
@@ -120,7 +124,7 @@
 .lp-bar { position: sticky; top: 0; z-index: 30; background: rgb(5 5 5 / 0.78); backdrop-filter: blur(12px); border-bottom: 1px solid var(--line); }
 .lp-bar .lp-head { padding-block: 0.9rem; }
 .lp-section { scroll-margin-top: 7.75rem; }
-@media (min-width: 1100px) { .lp-section { scroll-margin-top: 4.5rem; } }
+@media (min-width: 900px) { .lp-section { scroll-margin-top: 4.5rem; } }
 
 /* One identity, many companies. */
 .lp-connect { position: relative; padding-block: 4rem; border-bottom: 1px solid var(--line); }

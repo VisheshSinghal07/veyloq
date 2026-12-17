@@ -18,6 +18,7 @@ export function Frame({ children, sections = false }: { children: React.ReactNod
           <span>VEYLOQ<b>.</b></span>
         </Link>
         <nav className="lp-nav" aria-label="Main">
+          {sections && tabs.map(([id, name]) => <a key={id} href={`#${id}`} className="lp-section-link">{name}</a>)}
           <Link href="/admin/login">Sign in</Link>
           <Link href="/register" className="lp-btn lp-btn-gold">Register</Link>
         </nav>
