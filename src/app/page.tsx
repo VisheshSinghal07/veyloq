@@ -6,6 +6,9 @@ import { Connections } from "@/components/landing/connections";
 import { Frame } from "@/components/landing/frame";
 import { Details, Questions, Watch } from "@/components/landing/showcase";
 import { ScrollScenes } from "@/components/landing/scroll-scenes";
+import { ShowCard } from "@/components/landing/show-card";
+import { brandedQr } from "@/lib/qr";
+import { SITE_URL } from "@/lib/site";
 
 const title = "VEYLOQ | Beyond a Business Card";
 const description = "One Identity. Infinite Connections. A smarter way to present, connect and grow.";
@@ -44,18 +47,10 @@ export default function Home() {
               <span>One identity</span>
               <span>infinite</span>
               <span>connections</span>
-              <i className="lp-bizcard" aria-hidden>
-                <i>
-                  <b />
-                  <em>VEYLOQ</em>
-                  <u />
-                  <u />
-                  <small>One identity · One link</small>
-                </i>
-              </i>
             </h1>
           </div>
           <div className="lp-side">
+            <ShowCard code={brandedQr(`${SITE_URL}/demo`).src} />
             <div className="lp-card">
               <p className="lp-code" aria-hidden>
                 {"// PROFILE: LIVE"}<br />{"// COMPANIES: MANY"}<br />{"// LINK: ONE"}

@@ -28,7 +28,79 @@
         "android.permission.SYSTEM_ALERT_WINDOW",
         "android.permission.RECORD_AUDIO"
       ],
-      "versionCode": 2
+      "versionCode": 2,
+      "intentFilters": [
+        {
+          "action": "VIEW",
+          "autoVerify": true,
+          "category": [
+            "BROWSABLE",
+            "DEFAULT"
+          ],
+          "data": [
+            {
+              "scheme": "https",
+              "host": "veyloqinfo.vercel.app",
+              "pathPrefix": "/u/"
+            },
+            {
+              "scheme": "https",
+              "host": "veyloqinfo.vercel.app",
+              "pathPrefix": "/p/"
+            },
+            {
+              "scheme": "https",
+              "host": "veyloqinfo.vercel.app",
+              "pathPrefix": "/0"
+            },
+            {
+              "scheme": "https",
+              "host": "veyloqinfo.vercel.app",
+              "pathPrefix": "/1"
+            },
+            {
+              "scheme": "https",
+              "host": "veyloqinfo.vercel.app",
+              "pathPrefix": "/2"
+            },
+            {
+              "scheme": "https",
+              "host": "veyloqinfo.vercel.app",
+              "pathPrefix": "/3"
+            },
+            {
+              "scheme": "https",
+              "host": "veyloqinfo.vercel.app",
+              "pathPrefix": "/4"
+            },
+            {
+              "scheme": "https",
+              "host": "veyloqinfo.vercel.app",
+              "pathPrefix": "/5"
+            },
+            {
+              "scheme": "https",
+              "host": "veyloqinfo.vercel.app",
+              "pathPrefix": "/6"
+            },
+            {
+              "scheme": "https",
+              "host": "veyloqinfo.vercel.app",
+              "pathPrefix": "/7"
+            },
+            {
+              "scheme": "https",
+              "host": "veyloqinfo.vercel.app",
+              "pathPrefix": "/8"
+            },
+            {
+              "scheme": "https",
+              "host": "veyloqinfo.vercel.app",
+              "pathPrefix": "/9"
+            }
+          ]
+        }
+      ]
     },
     "plugins": [
       [

@@ -1,11 +1,11 @@
 export const revalidate = 60;
 import { notFound } from "next/navigation";
-import { OG_SIZE, ogImage } from "@/lib/og";
+import { OG_SIZE, OG_TYPE, ogImage } from "@/lib/og";
 import { getBusiness, getTheme } from "@/lib/repository";
 import { brandVars, palette } from "@/lib/theme";
 
 export const size = OG_SIZE;
-export const contentType = "image/png";
+export const contentType = OG_TYPE;
 export const alt = "Company profile";
 
 export function generateStaticParams() {

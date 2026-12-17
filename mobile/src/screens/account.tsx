@@ -15,7 +15,7 @@ export function Account() {
   const rows: [IconName, string, () => void][] = [
     ["edit", "Edit my profile", () => nav.open({ name: "edit", id: d.profile.id })],
     ["palette", "Colours and style (website)", () => web("/admin/customize")],
-    ["pages", "Saved pages (website)", () => web("/admin/saved")],
+    ["pages", "Saved pages", () => nav.open({ name: "saved", id: "" })],
     ["globe", "Open VEYLOQ website", () => web("")],
     ["help", "Privacy", () => web("/privacy")],
     ["trash", "Delete my account (website)", () => web("/admin/profile")],

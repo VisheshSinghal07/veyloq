@@ -147,7 +147,31 @@
   .dock > * { display: flex; flex-direction: column; align-items: center; gap: 0.25rem; padding: 0.55rem 0; border-radius: var(--r-input);
     font-size: 0.66rem; font-weight: 600; color: var(--color-silver); cursor: pointer; }
   .dock svg { color: var(--brand); }
+
+  /* "Better in the app": floats just above the dock, arrives once, shines once. */
+  .app-note { position: fixed; inset: auto 0.75rem calc(6rem + env(safe-area-inset-bottom)) 0.75rem; z-index: 30; margin-inline: auto; max-width: 24rem;
+    display: flex; align-items: center; gap: 0.75rem; padding: 0.6rem 0.5rem 0.6rem 0.85rem; overflow: hidden; border-radius: var(--r-panel);
+    border: 1px solid color-mix(in srgb, var(--brand) 45%, transparent); background: color-mix(in srgb, var(--color-charcoal) 94%, transparent); backdrop-filter: blur(16px);
+    animation: app-note-in 0.6s cubic-bezier(0.2, 1.4, 0.4, 1) both; }
+  .app-note::after { content: ""; position: absolute; inset: 0; pointer-events: none; translate: -100% 0;
+    background: linear-gradient(105deg, transparent 40%, color-mix(in srgb, var(--color-pearl) 14%, transparent) 50%, transparent 60%); animation: app-note-shine 1.1s 0.7s ease-out forwards; }
+  .app-note-mark { flex: none; width: 0.85rem; height: 0.85rem; border: 2px solid var(--brand); rotate: 45deg; animation: app-note-turn 0.9s 0.25s ease both; }
+  .app-note p { flex: 1; min-width: 0; display: grid; font-size: 0.72rem; line-height: 1.35; color: var(--color-silver); }
+  .app-note p strong { font-size: 0.8rem; color: var(--color-pearl); }
+  .app-note-get { flex: none; padding: 0.45rem 0.85rem; border-radius: 99px; background: var(--brand); color: var(--color-ink, #050505); font-size: 0.74rem; font-weight: 700; }
+  .app-note button { flex: none; display: grid; place-items: center; width: 2rem; height: 2rem; color: var(--color-silver); cursor: pointer; }
+  @media (min-width: 768px) { .app-note { inset: auto 1rem 1rem auto; margin: 0; } }
+  @keyframes app-note-in { from { opacity: 0; translate: 0 1.5rem; scale: 0.94; } }
+  @keyframes app-note-turn { from { rotate: -135deg; scale: 0.4; } }
+  @keyframes app-note-shine { to { translate: 100% 0; } }
+  @media (prefers-reduced-motion: reduce) { .app-note, .app-note::after, .app-note-mark { animation: none; } }
   @media (min-width: 768px) { .dock { display: none; } }
+
+  /* The shareable QR card arrives with a small lift. */
+  .qr-card { width: 15rem; aspect-ratio: 5 / 7; border-radius: 0.95rem; box-shadow: 0 1.5rem 2.5rem -1rem #000, 0 0 2.5rem -0.75rem color-mix(in srgb, var(--color-gold) 55%, transparent); }
+  .qr-card img { display: block; width: 100%; height: 100%; animation: qr-card-in 0.6s cubic-bezier(0.2, 1.2, 0.4, 1) both; }
+  @keyframes qr-card-in { from { opacity: 0; scale: 0.92; translate: 0 0.75rem; } }
+  @media (prefers-reduced-motion: reduce) { .qr-card img { animation: none; } }
 
   .sheet { width: min(100%, 30rem); max-width: 100%; max-height: 92dvh; margin: auto auto 0; padding: 0; overflow-y: auto;
     border: 1px solid color-mix(in srgb, var(--color-pearl) 14%, transparent); border-radius: var(--r-panel) var(--r-panel) 0 0; background: var(--color-charcoal); color: var(--color-pearl);
@@ -162,7 +186,9 @@
     pointer-events: none; animation: intro-out 0.5s ease 1.6s forwards; }
   .intro::before { content: ""; position: absolute; inset: 0; background: radial-gradient(circle at 50% 42%, color-mix(in srgb, var(--color-gold) 16%, transparent), transparent 55%); animation: rise 1s ease both; }
   .intro > * { position: relative; }
-  .intro-emblem { position: relative; display: grid; place-items: center; width: 9.5rem; height: 9.5rem; padding: 0.55rem; }
+  /* The one cell is as big as the frame, or a tall photograph stretches it and spills over the name. */
+  .intro-emblem { position: relative; display: grid; grid-template: minmax(0, 1fr) / minmax(0, 1fr); place-items: center; width: 9.5rem; height: 9.5rem; padding: 0.55rem; }
+  .intro-emblem img { min-height: 0; object-position: 50% 25%; }
   .intro-emblem svg:first-child { position: absolute; inset: 0; width: 100%; height: 100%; rotate: -90deg; fill: none; }
   .intro-emblem svg:first-child > * { stroke: var(--color-gold); stroke-width: 1; stroke-dasharray: 1; animation: intro-trace 1.1s cubic-bezier(0.4, 0, 0.2, 1) both; }
   .intro-emblem > :not(svg:first-child) { animation: intro-face 0.8s cubic-bezier(0.2, 0.7, 0.2, 1) 0.15s both; }

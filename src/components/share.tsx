@@ -3,7 +3,7 @@
 import { Check, Copy, Download, Mail, MessageCircle, Share2, X } from "lucide-react";
 import { useEffect, useRef, useState } from "react";
 import { createPortal } from "react-dom";
-import { brandedQr, toPng } from "@/lib/qr";
+import { brandedCard, toPng } from "@/lib/qr";
 
 export type ShareTarget = { label: string; path: string; title: string; note?: string };
 
@@ -47,14 +47,14 @@ function ShareSheet({ targets, onClose }: { targets: ShareTarget[]; onClose: () 
 
   useEffect(() => {
     let cancelled = false;
-    const { src } = brandedQr(url);
+    const { src } = brandedCard(url, target.title, target.note);
     toPng(src)
       .then((png) => !cancelled && setQr({ url, png, svg: src }))
       .catch(() => !cancelled && setStatus("The QR code could not be created."));
     return () => {
       cancelled = true;
     };
-  }, [url]);
+  }, [url, target.title, target.note]);
 
   const copy = async () => {
     try {
@@ -75,6 +75,10 @@ function ShareSheet({ targets, onClose }: { targets: ShareTarget[]; onClose: () 
   const whatsapp = encodeURIComponent(lines(chat));
   const mail = encodeURIComponent(lines(plain));
   const link = encodeURIComponent(url);
+
+  // A real picture in the chat, rather than hoping the other app draws a preview of the link.
+  const card = code && new File([Uint8Array.from(atob(code.png.split(",")[1]), (c) => c.charCodeAt(0))], `${fileName}.png`, { type: "image/png" });
+  const sendCard = card && navigator.canShare?.({ files: [card] }) ? () => navigator.share({ files: [card], text: lines(plain) }).catch(() => {}) : undefined;
   const apps = [
     { name: "LinkedIn", href: `https://www.linkedin.com/sharing/share-offsite/?url=${link}` },
     { name: "Facebook", href: `https://www.facebook.com/sharer/sharer.php?u=${link}` },
@@ -146,13 +150,18 @@ function ShareSheet({ targets, onClose }: { targets: ShareTarget[]; onClose: () 
         <div className="hairline" />
 
         <div className="grid justify-items-center gap-3">
-          <div className="w-52 overflow-hidden rounded-2xl border-2 border-gold bg-white p-1" style={{ minHeight: "13rem" }}>
+          <div className="qr-card">
             {/* eslint-disable-next-line @next/next/no-img-element */}
-            {code && <img src={code.svg} alt={`QR code for ${url}`} className="block h-auto w-full" />}
+            {code && <img src={code.svg} alt={`QR code card for ${url}`} />}
           </div>
+          {sendCard && (
+            <button type="button" className="btn btn-primary w-52" onClick={sendCard}>
+              <Share2 size={16} /> Send as picture
+            </button>
+          )}
           {code && (
             <div className="flex gap-2">
-              <a className="btn !min-h-10" href={code.png} download={`${fileName}.png`}><Download size={14} /> PNG</a>
+              <a className="btn !min-h-10" href={code.png} download={`${fileName}.png`}><Download size={14} /> Save card</a>
               <a className="btn !min-h-10" href={code.svg} download={`${fileName}.svg`}><Download size={14} /> SVG (print)</a>
             </div>
           )}

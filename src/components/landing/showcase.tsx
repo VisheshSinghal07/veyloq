@@ -23,6 +23,14 @@ const inside = [
   { icon: Globe, name: "No app for visitors", text: "Everything opens in the phone's own browser." },
 ];
 
+// What the Android app adds to the website.
+const perks = [
+  [ArrowRight, "Links open in the app", "Tap a VEYLOQ card or scan its code and the page appears inside the app."],
+  [Contact, "Keep anyone", "One tap saves a page to your list, another adds it to your phone's contacts."],
+  [QrCode, "There without signal", "Pages you have saved, and your own QR code, stay on the phone."],
+  [Nfc, "Writes your card", "No second app needed to put your link on an NFC card."],
+] as const;
+
 const dashboard = [
   ["overview", "Home", "Visits over two weeks, button taps, new contacts and what is left to finish."],
   ["contacts", "Contacts", "Search, mark as contacted or done, message on WhatsApp and export to Excel."],
@@ -87,10 +95,10 @@ export function Details() {
         <div className="lp-get" data-reveal>
           <div>
             <p className="lp-kicker">{"// Android app"}</p>
-            <h2 className="lp-h2">Write your card<br />from your phone</h2>
-            <p className="lp-lead">Your dashboard and an NFC card writer in one app. Pick a page, hold a blank card to your phone, done.</p>
+            <h2 className="lp-h2">Better<br />in the app</h2>
+            <p className="lp-lead">Tap someone&apos;s card and their page opens right in VEYLOQ. Keep it in one tap, and run your own pages from the same place.</p>
             <a href="/downloads/veyloq.apk" download className="lp-btn lp-btn-gold mt-8"><Download className="size-4" aria-hidden />Download for Android</a>
-            <p className="lp-get-note">Free · 21 MB · Android 7 or newer, 64-bit. Writing cards needs a phone with NFC. <a href="#iphone">On an iPhone? See the steps.</a></p>
+            <p className="lp-get-note">Free · 38 MB · Android 7 or newer, 64-bit. Writing cards needs a phone with NFC. <a href="#iphone">On an iPhone? See the steps.</a></p>
           </div>
           <ol>
             {[["Download", "Tap the button on your Android phone."], ["Allow the install", "Open the file. Android asks you to allow installs from your browser, because the app is not from the Play Store."], ["Sign in and write", "Use your email and password, open NFC card and tap Write to card."]].map(([name, text], i) => (
@@ -98,6 +106,16 @@ export function Details() {
             ))}
           </ol>
         </div>
+
+        <ul className="lp-perks">
+          {perks.map(([Perk, name, text], i) => (
+            <li key={name} data-reveal style={{ "--delay": `${i * 90}ms` } as React.CSSProperties}>
+              <Perk className="size-5" aria-hidden />
+              <h3>{name}</h3>
+              <p>{text}</p>
+            </li>
+          ))}
+        </ul>
 
         <div id="iphone" className="lp-get" data-reveal>
           <div>

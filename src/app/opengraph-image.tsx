@@ -1,7 +1,7 @@
-import { OG_SIZE, ogImage } from "@/lib/og";
+import { OG_SIZE, OG_TYPE, ogImage } from "@/lib/og";
 
 export const size = OG_SIZE;
-export const contentType = "image/png";
+export const contentType = OG_TYPE;
 export const alt = "VEYLOQ: Beyond a Business Card";
 
 export default function Image() {

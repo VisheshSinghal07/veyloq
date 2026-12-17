@@ -3,9 +3,10 @@ import type { Session } from "@supabase/supabase-js";
 import { LinearGradient } from "expo-linear-gradient";
 import { StatusBar } from "expo-status-bar";
 import { useCallback, useEffect, useMemo, useRef, useState } from "react";
-import { Animated, Keyboard, RefreshControl, ScrollView, StyleSheet, Text, useWindowDimensions, View } from "react-native";
+import { Animated, Keyboard, Linking, RefreshControl, ScrollView, StyleSheet, Text, useWindowDimensions, View } from "react-native";
 import { SafeAreaProvider, useSafeAreaInsets } from "react-native-safe-area-context";
 import { DataProvider, useStore } from "./src/data";
+import { readLink, type Target } from "./src/link";
 import { NavContext, type Nav, type Route, type Tab } from "./src/nav";
 import { Account } from "./src/screens/account";
 import { Auth, Onboarding } from "./src/screens/auth";
@@ -14,6 +15,8 @@ import { Contacts } from "./src/screens/contacts";
 import { Edit } from "./src/screens/edit";
 import { Home } from "./src/screens/home";
 import { PageDetail, Pages } from "./src/screens/pages";
+import { Saved } from "./src/screens/saved";
+import { ProfileView } from "./src/screens/view";
 import { supabase } from "./src/supabase";
 import { color, font, type } from "./src/theme";
 import { Button, Diamond, Icon, Press, spring, timing, ToastProvider, ConfirmProvider, useBack, type IconName } from "./src/ui";
@@ -22,6 +25,23 @@ export default function App() {
   const [fonts] = useFonts({ Archivo_500Medium, Archivo_700Bold, Archivo_900Black });
   const [session, setSession] = useState<Session | null>();
   const [intro, setIntro] = useState(true);
+  // Pages opened from links, newest on top, so Back returns to the one before.
+  const [viewing, setViewing] = useState<Target[]>([]);
+  // Set while a visitor signs in so as to save the page they were looking at.
+  const [signingIn, setSigningIn] = useState(false);
+  const openPage = useCallback((target: Target) => setViewing((now) => [...now, target]), []);
+
+  useEffect(() => {
+    const open = (url?: string | null) => {
+      const target = readLink(url);
+      if (!target) return;
+      setSigningIn(false);
+      setViewing([target]);
+    };
+    Linking.getInitialURL().then(open);
+    const sub = Linking.addEventListener("url", ({ url }) => open(url));
+    return () => sub.remove();
+  }, []);
 
   useEffect(() => {
     supabase.auth.getSession().then(({ data }) => setSession(data.session));
@@ -30,6 +50,10 @@ export default function App() {
   }, []);
 
   const ready = fonts && session !== undefined;
+  const top = viewing[viewing.length - 1];
+  const hidden = signingIn && !session;
+  // Back from that sign-in returns to the page instead of leaving the app.
+  useBack(hidden && Boolean(top), useCallback(() => setSigningIn(false), []));
   return (
     <SafeAreaProvider style={{ backgroundColor: color.ink }}>
       <StatusBar style="light" />
@@ -38,10 +62,16 @@ export default function App() {
         <ConfirmProvider>
           {session ? (
             <DataProvider key={session.user.id} userId={session.user.id}>
-              <Signed />
+              <Signed openPage={openPage} viewing={top} />
             </DataProvider>
           ) : (
             <Auth />
+          )}
+          {top && !hidden && (
+            <ProfileView
+              key={`${top.kind}-${top.number}`} target={top} signedIn={Boolean(session)} openPage={openPage}
+              signIn={() => setSigningIn(true)} close={() => setViewing((now) => now.slice(0, -1))}
+            />
           )}
         </ConfirmProvider>
         </ToastProvider>
@@ -78,7 +108,7 @@ const TABS: { id: Tab; label: string; icon: IconName }[] = [
   { id: "account", label: "Account", icon: "person" },
 ];
 
-function Signed() {
+function Signed({ openPage, viewing }: { openPage: (t: Target) => void; viewing?: Target }) {
   const { data, isNew, error, refresh } = useStore();
   const [tab, setTab] = useState<Tab>("home");
   const [stack, setStack] = useState<Route[]>([]);
@@ -103,7 +133,10 @@ function Signed() {
         <TabBar tab={tab} choose={(id) => nav.go(id)} />
         {stack.map((route, i) => (
           <Pushed key={`${route.name}-${route.id}-${i}`} top={i === stack.length - 1} back={back}>
-            {(leave) => (route.name === "page" ? <PageDetail id={route.id} back={leave} /> : <Edit id={route.id} back={leave} />)}
+            {(leave) =>
+              route.name === "page" ? <PageDetail id={route.id} back={leave} />
+              : route.name === "edit" ? <Edit id={route.id} back={leave} />
+              : <Saved back={leave} openPage={openPage} changed={viewing} />}
           </Pushed>
         ))}
       </View>

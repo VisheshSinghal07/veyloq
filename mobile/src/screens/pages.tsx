@@ -157,7 +157,7 @@ export function PageDetail({ id, back }: { id: string; back: () => void }) {
       <Reveal order={3} style={{ flexDirection: "row", gap: 10 }}>
         <Action icon="share" label="Share" onPress={share} />
         <Action icon="copy" label="Copy" onPress={async () => { await Clipboard.setStringAsync(page.url); toast("Link copied."); }} />
-        <Action icon="eye" label="View" onPress={() => (page.live ? WebBrowser.openBrowserAsync(page.url, { toolbarColor: color.ink }) : toast("Publish the page to view it.", true))} />
+        <Action icon="eye" label="View" onPress={() => (page.live ? WebBrowser.openBrowserAsync(`${page.url}?app=1`, { toolbarColor: color.ink }) : toast("Publish the page to view it.", true))} />
       </Reveal>
 
       <Reveal order={4} style={{ gap: 10 }}>

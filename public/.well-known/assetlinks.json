@@ -1,0 +1,10 @@
+[
+  {
+    "relation": ["delegate_permission/common.handle_all_urls"],
+    "target": {
+      "namespace": "android_app",
+      "package_name": "com.veyloq.app",
+      "sha256_cert_fingerprints": ["29:6D:1F:0A:90:F6:B4:56:BB:91:3D:15:99:A1:9A:15:99:3B:AB:C5:2C:E7:ED:0E:27:03:92:56:83:55:5D:6E"]
+    }
+  }
+]
