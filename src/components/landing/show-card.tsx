@@ -37,7 +37,7 @@ export function ShowCard({ code }: { code: string }) {
         <span className="lp-show-face lp-show-back">
           {/* eslint-disable-next-line @next/next/no-img-element */}
           <img src={code} alt="QR code that opens the demo page" />
-          <span><b>Scan me</b><small>Point your camera here for the live demo</small></span>
+          <span className="lp-show-say"><b>Scan<br />me</b><i /><small>Live demo</small></span>
         </span>
       </span>
       <span className="lp-show-hint">Tap to turn</span>
