@@ -167,6 +167,7 @@ export function ScanCard() {
         <LiveCamera
           onShot={(shot) => { setCamera(undefined); show(copy(shot, 2200)); }}
           onClose={() => setCamera(undefined)}
+          onPick={(input) => { input.dataset.side = camera; setCamera(undefined); void choose(input); }}
           onFail={(text) => { setCamera(undefined); setMessage(text); }}
         />
       )}
