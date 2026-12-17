@@ -49,6 +49,13 @@ export async function removeSaved(number: string) {
   revalidatePath("/admin/saved");
 }
 
+export async function setLeadStatus(id: string, status: string) {
+  const { supabase, accountId } = await requireMember();
+  const { error } = await supabase.from("leads").update({ status }).eq("id", id).eq("account_id", accountId);
+  if (error) throw new Error(error.message);
+  revalidatePath("/admin/saved");
+}
+
 export async function removeLead(id: string) {
   const { supabase, accountId } = await requireMember();
   const { error } = await supabase.from("leads").delete().eq("id", id).eq("account_id", accountId);

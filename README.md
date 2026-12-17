@@ -126,7 +126,7 @@ working, disable the hook and check the Vercel logs.
 | Overview | Company counts and visits |
 | Companies | Add, edit, upload logo, banner and PDFs, preview, publish, deactivate, delete |
 | My profile | Your name, photo, introduction, achievements and contacts |
-| Contacts | Scan paper cards; search, message and export the people who shared their details |
+| Contacts | Scan paper cards; search, message, track and export the people who shared their details |
 | Customize | Colours, font, corner shape, button style, page background and animation of your public pages. Default is black and gold |
 | Sharing | Links and QR codes |
 

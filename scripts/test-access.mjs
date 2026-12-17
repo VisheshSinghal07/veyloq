@@ -117,6 +117,9 @@ try {
   check("details need a phone or an email", !!(await anon.rpc("send_lead", { target_number: draft.slug, visitor_name: "x" })).error);
   check("details cannot go to a page that does not exist", !!(await anon.rpc("send_lead", { ...lead, target_number: "1000000000" })).error);
   check("the owner sees them", !blocked(await owner.from("leads").select("id").eq("account_id", account.id)));
+  check("the owner can mark one contacted", !blocked(await owner.from("leads").update({ status: "contacted" }).eq("account_id", account.id).select("id")));
+  check("the owner cannot rewrite what was sent", !!(await owner.from("leads").update({ name: "Changed" }).eq("account_id", account.id)).error);
+  check("other account cannot change their status", blocked(await other.from("leads").update({ status: "done" }).eq("account_id", account.id).select("id")));
   check("visitor cannot read them", blocked(await anon.from("leads").select("id")));
   check("other account cannot read them", blocked(await other.from("leads").select("id").eq("account_id", account.id)));
   check("other account cannot delete them", blocked(await other.from("leads").delete().eq("account_id", account.id).select()));

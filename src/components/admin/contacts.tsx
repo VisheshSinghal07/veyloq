@@ -1,13 +1,26 @@
 "use client";
 
 import { Download, Mail, MessageCircle, Phone, Trash2, UserPlus } from "lucide-react";
-import { useState } from "react";
-import { removeLead } from "@/lib/admin/saved";
+import { useState, useTransition } from "react";
+import { removeLead, setLeadStatus } from "@/lib/admin/saved";
 import { mailHref, whatsappHref } from "@/lib/links";
 import { chatNumber, saveFile, saveToPhone, toCsv } from "@/lib/phone-contact";
 import { ActionButton } from "./confirm-button";
 
-export type Contact = { id: string; name: string; phone: string | null; email: string | null; note: string | null; scanned: boolean; date: string };
+export type Contact = { id: string; name: string; phone: string | null; email: string | null; note: string | null; scanned: boolean; status: string; date: string };
+
+const STATUSES = [["new", "New"], ["contacted", "Contacted"], ["done", "Done"]] as const;
+const statusName = (value: string) => STATUSES.find(([key]) => key === value)?.[1] ?? value;
+
+function Status({ contact }: { contact: Contact }) {
+  const [pending, start] = useTransition();
+  return (
+    <select className="input select !min-h-10 !w-auto" aria-label={`Follow-up status of ${contact.name}`} disabled={pending} value={contact.status}
+      onChange={(e) => { const status = e.target.value; start(() => setLeadStatus(contact.id, status)); }}>
+      {STATUSES.map(([key, label]) => (<option key={key} value={key}>{label}</option>))}
+    </select>
+  );
+}
 
 const FILTERS = [["all", "All"], ["shared", "Shared with you"], ["scanned", "Scanned"]] as const;
 const STEP = 50;
@@ -21,19 +34,21 @@ const origin = (c: Contact) => (c.scanned ? "Scanned card" : "Shared with you");
 export function Contacts({ contacts, from }: { contacts: Contact[]; from?: string }) {
   const [query, setQuery] = useState("");
   const [filter, setFilter] = useState<(typeof FILTERS)[number][0]>("all");
+  const [status, setStatus] = useState("");
   const [limit, setLimit] = useState(STEP);
 
   const words = query.toLowerCase().split(/\s+/).filter(Boolean);
   const shown = contacts.filter((c) => {
     if (filter !== "all" && c.scanned !== (filter === "scanned")) return false;
+    if (status && c.status !== status) return false;
     const text = [c.name, c.phone, c.phone?.replace(/\D/g, ""), c.email, c.note].join(" ").toLowerCase();
     return words.every((word) => text.includes(word));
   });
 
   const exportList = () =>
     saveFile("contacts.csv", "text/csv;charset=utf-8", toCsv([
-      ["Name", "Phone", "Email", "Note", "How added", "Date"],
-      ...shown.map((c) => [c.name, c.phone ?? "", c.email ?? "", c.note ?? "", origin(c), c.date]),
+      ["Name", "Phone", "Email", "Note", "How added", "Status", "Date"],
+      ...shown.map((c) => [c.name, c.phone ?? "", c.email ?? "", c.note ?? "", origin(c), statusName(c.status), c.date]),
     ]));
 
   const greeting = (name: string) => `Hello ${name.split(" ")[0]},${from ? ` this is ${from}.` : ""}`;
@@ -53,6 +68,11 @@ export function Contacts({ contacts, from }: { contacts: Contact[]; from?: strin
             {label}
           </button>
         ))}
+        <select className="input select !min-h-10 !w-auto" aria-label="Filter by follow-up status" value={status}
+          onChange={(e) => { setStatus(e.target.value); setLimit(STEP); }}>
+          <option value="">Any status</option>
+          {STATUSES.map(([key, label]) => (<option key={key} value={key}>{label}</option>))}
+        </select>
         <button type="button" className="btn !min-h-10 sm:ml-auto" disabled={!shown.length} onClick={exportList}>
           <Download size={14} aria-hidden /> Export to Excel
         </button>
@@ -61,12 +81,13 @@ export function Contacts({ contacts, from }: { contacts: Contact[]; from?: strin
       <ul className="divide-y divide-white/8">
         {shown.slice(0, limit).map((c) => (
           <li key={c.id} className="flex flex-wrap items-center gap-2 py-4">
-            <p className="w-full min-w-0 text-sm break-words">
+            <p className="min-w-0 flex-1 text-sm break-words">
               <span className="block font-semibold">{c.name}</span>
               <span className="block text-silver">{[c.phone, c.email].filter(Boolean).join(" · ")}</span>
               {c.note && <span className="block text-silver">{c.note}</span>}
               <span className="block text-xs text-silver/70">{c.date} · {origin(c)}</span>
             </p>
+            <Status contact={c} />
             <div className="flex w-full gap-1.5 sm:flex-wrap">
               {c.phone && (
                 <>

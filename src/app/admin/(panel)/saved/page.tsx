@@ -41,7 +41,7 @@ export default async function Saved({ searchParams }: { searchParams: Promise<{ 
   const { data: rows } = await supabase
     .from("saved_pages").select("number, kind").eq("user_id", user.id).order("created_at", { ascending: false });
   const { data: leads } = await supabase
-    .from("leads").select("id, name, phone, email, note, source, created_at").eq("account_id", accountId).order("created_at", { ascending: false }).limit(1000);
+    .from("leads").select("id, name, phone, email, note, source, status, created_at").eq("account_id", accountId).order("created_at", { ascending: false }).limit(1000);
   const { data: me } = await supabase.from("profiles").select("full_name").eq("account_id", accountId).limit(1).maybeSingle();
   const contacts = (leads ?? []).map(({ created_at, source, ...lead }) => ({
     ...lead,

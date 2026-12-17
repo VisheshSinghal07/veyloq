@@ -7,6 +7,7 @@ import { saveScannedContact } from "@/lib/admin/saved";
 import { mergeCards, parseCard, type Card } from "@/lib/card";
 import { clean, findCard, readCard, toGray, type Gray, type Quad } from "@/lib/card-image";
 import { saveToPhone } from "@/lib/phone-contact";
+import { LiveCamera } from "./camera";
 import { AdminForm } from "./form";
 import { Field } from "./fields";
 
@@ -73,6 +74,8 @@ export function ScanCard() {
   const [photo, setPhoto] = useState<Photo>();
   const [quad, setQuad] = useState<Quad>();
   const [card, setCard] = useState<{ id: number; values: Values }>();
+  // Which side of the card the live camera is open for.
+  const [camera, setCamera] = useState<"front" | "back">();
   // Kept while the other side is photographed, so its details are added to these.
   const front = useRef<Card>(null);
   const worker = useRef<Promise<Worker>>(null);
@@ -133,6 +136,13 @@ export function ScanCard() {
     }
   };
 
+  const openCamera = (side: "front" | "back") => {
+    if (side === "front") front.current = null;
+    else if (card) front.current = cardOf(card.values);
+    setMessage("");
+    setCamera(side);
+  };
+
   const move = (corner: number, x: number, y: number) => {
     const within = (n: number) => Math.min(1, Math.max(0, n));
     setQuad((q) => q && (q.map((p, i) => (i === corner ? { x: within(x), y: within(y) } : p)) as Quad));
@@ -145,13 +155,21 @@ export function ScanCard() {
         Lay the card flat on a plain surface and fill most of the picture with it. It is read on your device and not uploaded. English text only.
       </p>
       <div className="flex flex-wrap gap-2">
-        {[{ label: busy ? "Reading…" : "Take photo", icon: Camera, camera: true }, { label: "Choose photo", icon: ImageIcon, camera: false }].map(({ label, icon: Icon, camera }) => (
-          <label key={String(camera)} className={`btn cursor-pointer ${camera ? "btn-primary" : ""} ${busy ? "pointer-events-none opacity-60" : ""}`}>
-            <Icon size={16} aria-hidden /> {label}
-            <input type="file" accept="image/*" capture={camera ? "environment" : undefined} className="sr-only" aria-label={camera ? "Take a card photo" : "Choose a card photo"} disabled={busy} onChange={(e) => choose(e.target)} />
-          </label>
-        ))}
+        <button type="button" className="btn btn-primary" disabled={busy || !!camera} onClick={() => openCamera("front")}>
+          <Camera size={16} aria-hidden /> {busy ? "Reading…" : "Take photo"}
+        </button>
+        <label className={`btn cursor-pointer ${busy ? "pointer-events-none opacity-60" : ""}`}>
+          <ImageIcon size={16} aria-hidden /> Choose photo
+          <input type="file" accept="image/*" className="sr-only" aria-label="Choose a card photo" disabled={busy} onChange={(e) => { setCamera(undefined); void choose(e.target); }} />
+        </label>
       </div>
+      {camera && (
+        <LiveCamera
+          onShot={(shot) => { setCamera(undefined); show(copy(shot, 2200)); }}
+          onClose={() => setCamera(undefined)}
+          onFail={(text) => { setCamera(undefined); setMessage(text); }}
+        />
+      )}
       {photo && quad && (
         <div className="grid gap-3">
           <div ref={frame} className="scan-frame" style={{ width: `min(100% - 1.2rem, ${(26 * photo.canvas.width) / photo.canvas.height}rem)` }}>
@@ -206,10 +224,13 @@ export function ScanCard() {
           </AdminForm>
           <div className="flex flex-wrap gap-2">
             <button type="button" className="btn" onClick={() => saveToPhone({ ...card.values, phones: cardOf(card.values).phones })}><UserPlus size={16} aria-hidden /> Add to phone contacts</button>
+            <button type="button" className="btn" disabled={busy || !!camera} onClick={() => openCamera("back")}>
+              <Camera size={16} aria-hidden /> Photograph the other side
+            </button>
             <label className={`btn cursor-pointer ${busy ? "pointer-events-none opacity-60" : ""}`}>
-              <Camera size={16} aria-hidden /> Scan the other side
+              <ImageIcon size={16} aria-hidden /> Choose the other side
               <input type="file" accept="image/*" data-side="back" className="sr-only" aria-label="Photo of the other side" disabled={busy}
-                onChange={(e) => { front.current = cardOf(card.values); void choose(e.target); }} />
+                onChange={(e) => { front.current = cardOf(card.values); setCamera(undefined); void choose(e.target); }} />
             </label>
           </div>
         </div>
