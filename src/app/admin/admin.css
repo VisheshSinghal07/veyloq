@@ -1,7 +1,7 @@
 /* The dashboard: black and gold, calm, with little motion. */
 .admin { min-height: 100dvh; }
 .admin h1, .admin h2 { letter-spacing: -0.02em; }
-.admin .page-title { font-size: clamp(2rem, 5vw, 2.75rem); text-transform: uppercase; line-height: 1; }
+.admin .page-title { font-size: clamp(1.6rem, 7.5vw, 2.75rem); text-transform: uppercase; line-height: 1; }
 .admin .block-title { font-size: 1.15rem; text-transform: uppercase; }
 .admin .btn { text-transform: uppercase; letter-spacing: 0.1em; font-size: 0.72rem; font-weight: 800; }
 .admin .field { letter-spacing: 0.02em; }
@@ -142,3 +142,16 @@ a.home-stat:hover { border-color: color-mix(in srgb, var(--color-gold) 60%, tran
 .scan-frame polygon { fill: color-mix(in srgb, var(--color-gold) 10%, transparent); stroke: var(--color-gold); stroke-width: 2px; vector-effect: non-scaling-stroke; }
 .scan-dot { position: absolute; width: 2.75rem; height: 2.75rem; translate: -50% -50%; cursor: grab; touch-action: none; border-radius: 50%; }
 .scan-dot::after { content: ""; position: absolute; inset: 0.85rem; border-radius: 50%; background: var(--color-gold); border: 2px solid #07080b; }
+
+/* A row of who and what to do. On phones the buttons get a line of their own in equal widths, however long the name is. */
+.row-id { display: flex; flex: 1 1 100%; min-width: 0; align-items: center; gap: 0.75rem; }
+.row-acts { display: flex; flex-wrap: wrap; width: 100%; align-items: center; gap: 0.5rem; }
+/* Three long labels do not fit across a phone, so the third takes a line of its own. */
+.row-acts > :not(.badge, dialog) { flex: 1 1 8rem; min-width: 0; }
+.row-acts .btn { width: 100%; justify-content: center; padding-inline: 0.6rem; text-align: center; }
+@media (min-width: 640px) {
+  .row-id { flex-basis: 0; }
+  .row-acts { width: auto; margin-left: auto; }
+  .row-acts > :not(.badge, dialog) { flex: none; }
+  .row-acts .btn { width: auto; padding-inline: 1.1rem; }
+}

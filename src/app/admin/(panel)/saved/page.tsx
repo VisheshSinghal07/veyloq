@@ -69,13 +69,17 @@ export default async function Saved({ searchParams }: { searchParams: Promise<{ 
 
       {waiting && pending && (
         <section className="panel flex flex-wrap items-center gap-4 p-5">
-          <Mark monogram={waiting.monogram} name={waiting.name} logoUrl={waiting.image} photo={waiting.person} />
-          <p className="mr-auto min-w-0">
-            <span className="block font-semibold">Save {waiting.name}?</span>
-            <span className="text-xs text-silver">{waiting.detail}</span>
-          </p>
-          <ActionButton className="btn btn-primary" action={savePending.bind(null, pending)}>Save</ActionButton>
-          <ActionButton action={dismissPending}>Not now</ActionButton>
+          <div className="row-id">
+            <Mark monogram={waiting.monogram} name={waiting.name} logoUrl={waiting.image} photo={waiting.person} />
+            <p className="min-w-0 break-words">
+              <span className="block font-semibold">Save {waiting.name}?</span>
+              <span className="text-xs text-silver">{waiting.detail}</span>
+            </p>
+          </div>
+          <div className="row-acts">
+            <ActionButton className="btn btn-primary" action={savePending.bind(null, pending)}>Save</ActionButton>
+            <ActionButton action={dismissPending}>Not now</ActionButton>
+          </div>
         </section>
       )}
 
@@ -86,19 +90,21 @@ export default async function Saved({ searchParams }: { searchParams: Promise<{ 
           {saved.map(({ number, card }) => (
             <li key={number} className="flex flex-wrap items-center gap-3 p-5">
               {card ? (
-                <>
+                <div className="row-id">
                   <Mark monogram={card.monogram} name={card.name} logoUrl={card.image} photo={card.person} />
-                  <p className="mr-auto min-w-0">
+                  <p className="min-w-0 break-words">
                     <span className="block font-semibold">{card.name}</span>
                     <span className="text-xs text-silver">{card.detail}</span>
                   </p>
-                  <a href={card.path} target="_blank" className="btn !min-h-10"><ExternalLink size={14} aria-hidden /> Open</a>
-                  <a href={`${card.path}/contact.vcf`} className="btn !min-h-10"><Download size={14} aria-hidden /> Save contact</a>
-                </>
+                </div>
               ) : (
-                <p className="mr-auto text-sm text-silver">This page is no longer available.</p>
+                <p className="row-id text-sm text-silver">This page is no longer available.</p>
               )}
-              <ActionButton className="btn !min-h-10" action={removeSaved.bind(null, number)} question={`Remove ${card?.name ?? "this page"} from your saved list?`}>Remove</ActionButton>
+              <div className="row-acts">
+                {card && <a href={card.path} target="_blank" className="btn !min-h-10"><ExternalLink size={14} aria-hidden /> Open</a>}
+                {card && <a href={`${card.path}/contact.vcf`} className="btn !min-h-10"><Download size={14} aria-hidden /> Save contact</a>}
+                <ActionButton className="btn !min-h-10" action={removeSaved.bind(null, number)} question={`Remove ${card?.name ?? "this page"} from your saved list?`}>Remove</ActionButton>
+              </div>
             </li>
           ))}
         </ul>

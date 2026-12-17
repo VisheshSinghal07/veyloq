@@ -23,10 +23,12 @@ export default async function EditMember({ params }: { params: Promise<{ id: str
       <h1 className="page-title">{m.name}</h1>
 
       <section className="panel flex flex-wrap items-center gap-3 p-5">
-        <p className="mr-auto text-sm break-all">{link}</p>
+        <p className="row-id text-sm break-all">{link}</p>
+        <div className="row-acts">
         <CopyButton text={link} />
         <a href={`/p/${m.number}`} target="_blank" className="btn">Open card</a>
         <ActionButton action={newMemberLink.bind(null, m.id)} question="Make a new link? The old link and QR code will stop working.">New link</ActionButton>
+        </div>
         <p className="w-full text-xs text-silver">The card opens only while the company is published.</p>
       </section>
 

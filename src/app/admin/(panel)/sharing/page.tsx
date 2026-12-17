@@ -22,17 +22,21 @@ export default async function Sharing() {
       <ul className="panel divide-y divide-white/8">
         {items.map((item) => (
           <li key={item.id} className="flex flex-wrap items-center gap-3 p-5">
-            <Mark monogram={initials(item.title)} name={item.title} logoUrl={assetUrl(item.image)} size={52} photo={item.photo} />
-            <span className="mr-auto min-w-0">
-              <span className="block truncate font-semibold">{item.name}</span>
-              <span className="block text-xs text-silver">{item.path}</span>
-            </span>
+            <div className="row-id">
+              <Mark monogram={initials(item.title)} name={item.title} logoUrl={assetUrl(item.image)} size={52} photo={item.photo} />
+              <span className="min-w-0">
+                <span className="block font-semibold break-words">{item.name}</span>
+                <span className="block text-xs break-all text-silver">{item.path}</span>
+              </span>
+            </div>
+            <div className="row-acts">
             <Link href={item.preview} className="btn !min-h-10">Preview</Link>
             {item.live ? (
               <ShareButton className="btn btn-primary !min-h-10" targets={[{ label: item.name, path: item.path, title: item.title, note: item.note ?? undefined }]} />
             ) : (
               <Link href={item.edit} className="btn !min-h-10">Publish to share</Link>
             )}
+            </div>
           </li>
         ))}
       </ul>

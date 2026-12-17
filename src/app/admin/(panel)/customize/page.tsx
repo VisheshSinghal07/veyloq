@@ -13,7 +13,7 @@ export default async function Customize() {
     <>
       <div className="flex flex-wrap items-center gap-3">
         <h1 className="page-title mr-auto">Customize</h1>
-        <Link href="/admin/preview" className="btn">Preview saved look</Link>
+        <Link href="/admin/preview" className="btn w-full justify-center sm:w-auto">Preview saved look</Link>
       </div>
       <p className="-mt-3 text-sm text-silver">Choose how your public pages look. Your dashboard stays black and gold.</p>
       <ThemeForm saved={parseTheme(theme)} name={profile?.full_name ?? "Your name"} />

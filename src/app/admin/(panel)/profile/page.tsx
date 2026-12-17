@@ -22,13 +22,15 @@ export default async function EditProfile() {
       <div className="flex flex-wrap items-center gap-3">
         <h1 className="page-title mr-auto">My profile</h1>
         <span className={`badge badge-${p.status}`}>{p.status}</span>
-        <Link href="/admin/preview" className="btn">Preview</Link>
+        <Link href="/admin/preview" className="btn w-full justify-center sm:w-auto">Preview</Link>
       </div>
 
       <section className="panel flex flex-wrap items-center gap-3 p-5">
-        <p className="mr-auto text-sm break-all">{SITE_URL}/u/{p.handle}</p>
-        <CopyButton text={`${SITE_URL}/u/${p.handle}`} />
-        <ActionButton action={newProfileLink} question="Make a new link? The old link and QR code will stop working.">New link</ActionButton>
+        <p className="row-id text-sm break-all">{SITE_URL}/u/{p.handle}</p>
+        <div className="row-acts">
+          <CopyButton text={`${SITE_URL}/u/${p.handle}`} />
+          <ActionButton action={newProfileLink} question="Make a new link? The old link and QR code will stop working.">New link</ActionButton>
+        </div>
       </section>
 
       <section className="panel grid gap-5 p-5 md:grid-cols-2 md:p-7">

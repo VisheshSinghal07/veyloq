@@ -19,13 +19,14 @@ export default async function Companies() {
       <ul className="panel divide-y divide-white/8">
         {data?.map((c) => (
           <li key={c.id}>
-            <Link href={`/admin/companies/${c.id}`} className="flex flex-wrap items-center gap-3 p-5 hover:bg-white/4">
+            <Link href={`/admin/companies/${c.id}`} className="flex items-center gap-3 p-5 hover:bg-white/4">
               <Mark monogram={initials(c.company_name)} name={c.company_name} logoUrl={assetUrl(c.logo_path)} size={52} />
-              <span className="min-w-0 flex-1">
+              <span className="min-w-0 flex-1 break-words">
                 <span className="block font-semibold">{c.company_name}</span>
                 <span className="block text-xs text-silver">{c.industry ? `${c.industry} · ` : ""}/{c.slug}{!c.show_on_master_profile && " · hidden from main profile"}</span>
+                <span className={`badge badge-${c.status} mt-2 inline-block sm:hidden`}>{c.status}</span>
               </span>
-              <span className={`badge badge-${c.status}`}>{c.status}</span>
+              <span className={`badge badge-${c.status} hidden sm:inline-block`}>{c.status}</span>
               <ChevronRight size={18} aria-hidden className="flex-none text-gold" />
             </Link>
           </li>

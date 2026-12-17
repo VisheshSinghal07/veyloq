@@ -30,12 +30,13 @@ export default async function EditCompany({ params }: { params: Promise<{ id: st
 
   return (
     <>
-      <div className="flex flex-wrap items-center gap-3">
-        <h1 className="page-title mr-auto">{c.company_name}</h1>
+      <div className="flex flex-col items-start gap-3 sm:flex-row sm:items-center">
+        <h1 className="page-title mr-auto min-w-0 break-words">{c.company_name}</h1>
         <span className={`badge badge-${c.status}`}>{c.status}</span>
       </div>
 
       <section className="panel flex flex-wrap items-center gap-3 p-5">
+        <div className="row-acts !ml-0">
         <Link href={`/admin/preview/${c.slug}`} className="btn">Preview</Link>
         {c.status !== "published" ? (
           <ActionButton className="btn btn-primary" action={setCompanyStatus.bind(null, c.id, "published")}>Publish</ActionButton>
@@ -45,10 +46,13 @@ export default async function EditCompany({ params }: { params: Promise<{ id: st
             <ActionButton action={setCompanyStatus.bind(null, c.id, "draft")} question="Take this page offline? Shared links will stop working until you publish again.">Unpublish</ActionButton>
           </>
         )}
+        </div>
         <div className="flex w-full flex-wrap items-center gap-3">
-          <p className="mr-auto text-sm break-all">{SITE_URL}/{c.slug}</p>
+          <p className="row-id text-sm break-all">{SITE_URL}/{c.slug}</p>
+          <div className="row-acts">
           <CopyButton text={`${SITE_URL}/${c.slug}`} />
           <ActionButton action={newCompanyLink.bind(null, c.id)} question="Make a new link? The old link and QR code will stop working.">New link</ActionButton>
+          </div>
         </div>
         <p className="w-full text-xs text-silver">Save your changes first. Changes to a published company appear on the live page as soon as you save.</p>
       </section>
@@ -114,10 +118,12 @@ export default async function EditCompany({ params }: { params: Promise<{ id: st
         <ul className="divide-y divide-white/8">
           {bySort(c.business_documents).map((d) => (
             <li key={d.id} className="flex flex-wrap items-center gap-3 py-3">
-              <a href={`/files/${d.id}`} target="_blank" className="mr-auto text-sm font-semibold hover:text-champagne">{d.document_name}</a>
+              <a href={`/files/${d.id}`} target="_blank" className="row-id text-sm font-semibold break-all hover:text-champagne">{d.document_name}</a>
+              <div className="row-acts">
               <span className="badge">{d.is_public ? "visible" : "hidden"}</span>
               <ActionButton className="btn !min-h-10" action={setDocumentVisibility.bind(null, c.id, d.id, !d.is_public)}>{d.is_public ? "Hide" : "Show"}</ActionButton>
               <ActionButton className="btn !min-h-10" action={deleteDocument.bind(null, c.id, d.id)} question={`Permanently delete "${d.document_name}"?`}>Delete</ActionButton>
+              </div>
             </li>
           ))}
           {!c.business_documents.length && <li className="py-3 text-sm text-silver">No documents yet.</li>}
@@ -131,14 +137,18 @@ export default async function EditCompany({ params }: { params: Promise<{ id: st
         <ul className="divide-y divide-white/8">
           {(c.team_members ?? []).map((m) => (
             <li key={m.number} className="flex flex-wrap items-center gap-3 py-3">
-              <Mark monogram={initials(m.name)} name={m.name} logoUrl={assetUrl(m.photo_path)} size={44} photo />
-              <p className="mr-auto min-w-0 text-sm">
-                <span className="block font-semibold">{m.name}</span>
-                <span className="block text-silver">{m.designation}</span>
-              </p>
+              <div className="row-id">
+                <Mark monogram={initials(m.name)} name={m.name} logoUrl={assetUrl(m.photo_path)} size={44} photo />
+                <p className="min-w-0 text-sm break-words">
+                  <span className="block font-semibold">{m.name}</span>
+                  <span className="block text-silver">{m.designation}</span>
+                </p>
+              </div>
+              <div className="row-acts">
               <span className="badge">{m.published ? "live" : "off"}</span>
               <CopyButton text={`${SITE_URL}/p/${m.number}`} />
               <Link className="btn !min-h-10" href={`/admin/companies/${c.id}/team/${m.id}`}>Edit</Link>
+              </div>
             </li>
           ))}
           {!c.team_members?.length && <li className="py-3 text-sm text-silver">No team cards yet.</li>}
