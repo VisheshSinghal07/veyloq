@@ -90,10 +90,25 @@ export function Details() {
             <h2 className="lp-h2">Write your card<br />from your phone</h2>
             <p className="lp-lead">Your dashboard and an NFC card writer in one app. Pick a page, hold a blank card to your phone, done.</p>
             <a href="/downloads/veyloq.apk" download className="lp-btn lp-btn-gold mt-8"><Download className="size-4" aria-hidden />Download for Android</a>
-            <p className="lp-get-note">Free · 21 MB · Android 7 or newer, 64-bit. Writing cards needs a phone with NFC. There is no iPhone app yet.</p>
+            <p className="lp-get-note">Free · 21 MB · Android 7 or newer, 64-bit. Writing cards needs a phone with NFC. <a href="#iphone">On an iPhone? See the steps.</a></p>
           </div>
           <ol>
             {[["Download", "Tap the button on your Android phone."], ["Allow the install", "Open the file. Android asks you to allow installs from your browser, because the app is not from the Play Store."], ["Sign in and write", "Use your email and password, open NFC card and tap Write to card."]].map(([name, text], i) => (
+              <li key={name}><strong>0{i + 1}</strong><div><h3>{name}</h3><p>{text}</p></div></li>
+            ))}
+          </ol>
+        </div>
+
+        <div id="iphone" className="lp-get" data-reveal>
+          <div>
+            <p className="lp-kicker">{"// iPhone"}</p>
+            <h2 className="lp-h2">Add VEYLOQ<br />to your iPhone</h2>
+            <p className="lp-lead">Put your dashboard on the home screen. It opens like an app, with nothing to download from a store.</p>
+            <Link href="/admin/login" className="lp-btn lp-btn-gold mt-8">Open sign in <ArrowRight className="size-4" aria-hidden /></Link>
+            <p className="lp-get-note">Free. iPhone does not let a website write NFC cards, so use a free NFC writing app for that step.</p>
+          </div>
+          <ol>
+            {[["Open in Safari", "On your iPhone, open this site in Safari and tap Open sign in."], ["Add to Home Screen", "Tap Share, then Add to Home Screen. VEYLOQ appears as an icon."], ["Write your card", "Copy your link from the Share tab. In an app such as NFC Tools, add it as a web link and write it to your card."]].map(([name, text], i) => (
               <li key={name}><strong>0{i + 1}</strong><div><h3>{name}</h3><p>{text}</p></div></li>
             ))}
           </ol>

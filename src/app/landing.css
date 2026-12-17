@@ -213,6 +213,8 @@
 .lp-get li { display: flex; gap: 1.25rem; padding-block: 1.5rem; border-bottom: 1px solid var(--line); }
 .lp-get li:last-child { border-bottom: 0; }
 .lp-get strong { min-width: 2.75rem; font-size: 2rem; font-weight: 900; line-height: 1; color: transparent; -webkit-text-stroke: 1px rgb(212 175 55 / 0.65); }
+.lp-get + .lp-get { margin-top: 1.5rem; scroll-margin-top: 6rem; }
+.lp-get-note a { color: var(--gold); text-decoration: underline; text-underline-offset: 3px; }
 .lp-get h3 { font-size: 1.05rem; text-transform: uppercase; margin-bottom: 0.4rem; }
 .lp-get li p { color: #a2a6af; font-size: 0.9rem; line-height: 1.6; }
 
