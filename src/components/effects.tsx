@@ -2,10 +2,13 @@
 
 import { usePathname } from "next/navigation";
 import { useEffect } from "react";
+import { markLanded } from "./intro";
 
 /** Scroll reveals and the card pointer light, handled once for the whole page. */
 export function Effects() {
   const pathname = usePathname();
+
+  useEffect(markLanded, []);
 
   useEffect(() => {
     const observer = new IntersectionObserver(

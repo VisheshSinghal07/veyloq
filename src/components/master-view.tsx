@@ -55,7 +55,10 @@ export function MasterView({ profile, companies, theme, companyHref = (slug) => 
   return (
     <>
       <ThemeStyle theme={theme} />
-      {theme.intro && <Intro monogram={monogram} name={profile.fullName} />}
+      {theme.intro && (
+        <Intro name={profile.fullName} role={profile.designation} photoUrl={profile.photoUrl}
+          group={profile.group && { name: profile.groupName, logoUrl: profile.group.logoUrl }} />
+      )}
       <RememberPortfolio path={path} />
       <div className="ambient" />
 
