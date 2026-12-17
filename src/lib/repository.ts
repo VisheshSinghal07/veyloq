@@ -1,6 +1,7 @@
 // The only place public pages read content from.
 import "server-only";
 import { cache } from "react";
+import { DEMO_HANDLE, demoBusinesses, demoProfile, isDemo } from "./demo";
 import { HAS_SUPABASE } from "./env";
 import { toBusiness, toProfile, type BusinessRow, type ProfileRow } from "./mapping";
 import { businesses as samples, profile as sampleProfile } from "./sample-content";
@@ -18,6 +19,7 @@ async function ask<T>(fn: string, args: Record<string, string>): Promise<T | nul
 const loadProfileRow = cache((handle: string) => ask<ProfileRow>("public_profile", { target_handle: handle }));
 
 export async function getProfile(handle: string): Promise<Profile | null> {
+  if (isDemo(handle)) return handle === DEMO_HANDLE ? demoProfile : null;
   if (!HAS_SUPABASE) return handle === sampleProfile.handle ? sampleProfile : null;
   const row = await loadProfileRow(handle);
   return row?.handle ? toProfile(row) : null;
@@ -32,19 +34,21 @@ export const getTheme = cache(async (accountId?: string): Promise<Theme> => {
 });
 
 export async function getPortfolioTheme(handle: string): Promise<Theme> {
-  return getTheme(HAS_SUPABASE ? (await loadProfileRow(handle))?.account_id : undefined);
+  return getTheme(HAS_SUPABASE && !isDemo(handle) ? (await loadProfileRow(handle))?.account_id : undefined);
 }
 
 const listedSamples = () => samples.filter((b) => b.status === "published");
 
 /** Companies listed on one owner's portfolio. */
 export async function getFeaturedBusinesses(handle: string): Promise<Business[]> {
+  if (isDemo(handle)) return demoBusinesses;
   if (!HAS_SUPABASE) return listedSamples().filter((b) => b.showOnMaster);
   const rows = await ask<BusinessRow[]>("public_featured", { target_handle: handle });
   return (rows ?? []).map((row) => toBusiness(row));
 }
 
 export const getBusiness = cache(async (slug: string): Promise<Business | undefined> => {
+  if (isDemo(slug)) return demoBusinesses.find((b) => b.slug === slug);
   if (!HAS_SUPABASE) return listedSamples().find((b) => b.slug === slug);
   const row = await ask<BusinessRow>("public_company", { target_slug: slug });
   return row?.slug ? toBusiness(row) : undefined;

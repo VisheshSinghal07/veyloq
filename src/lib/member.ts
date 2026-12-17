@@ -1,6 +1,7 @@
 // A team member's card, as visitors see it.
 import "server-only";
 import { cache } from "react";
+import { demoMember, isDemo } from "./demo";
 import { HAS_SUPABASE } from "./env";
 import { assetUrl, initials } from "./mapping";
 import { publicClient } from "./supabase/public";
@@ -16,6 +17,7 @@ type MemberRow = {
 };
 
 export const getMember = cache(async (number: string) => {
+  if (isDemo(number)) return demoMember(number);
   if (!HAS_SUPABASE) return undefined;
   const { data, error } = await publicClient().rpc("public_member", { target_number: number }, { get: true });
   if (error) throw new Error(`Could not load the page: ${error.message}`);

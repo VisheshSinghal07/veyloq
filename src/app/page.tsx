@@ -4,6 +4,7 @@ import type { Metadata } from "next";
 import Link from "next/link";
 import { Connections } from "@/components/landing/connections";
 import { Frame } from "@/components/landing/frame";
+import { Details, Questions, Watch } from "@/components/landing/showcase";
 import { ScrollScenes } from "@/components/landing/scroll-scenes";
 
 const title = "VEYLOQ | Beyond a Business Card";
@@ -67,7 +68,7 @@ export default function Home() {
               </p>
               <div className="grid gap-3">
                 <Link href="/register" className="lp-btn lp-btn-gold">Create your page <ArrowRight className="size-4" /></Link>
-                <Link href="/admin/login" className="lp-btn">Sign in <ArrowRight className="size-4" /></Link>
+                <Link href="/demo" className="lp-btn">See the demo <ArrowRight className="size-4" /></Link>
               </div>
             </div>
           </div>
@@ -81,6 +82,8 @@ export default function Home() {
             ))}
           </div>
         </div>
+
+        <Watch />
 
         <Connections />
 
@@ -104,6 +107,8 @@ export default function Home() {
           </div>
         </section>
 
+        <Details />
+
         <section id="how" className="lp-wrap lp-section">
           <p className="lp-kicker" data-reveal>{"// How it works"}</p>
           <h2 className="lp-h2" data-reveal>Three steps</h2>
@@ -118,6 +123,8 @@ export default function Home() {
             ))}
           </ol>
         </section>
+
+        <Questions />
 
         <section className="lp-wrap lp-section lp-cta" data-scene="enter">
           <h2><span className="lp-fill">Beyond a</span><span className="lp-fill">business card</span></h2>

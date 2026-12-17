@@ -157,5 +157,30 @@
   .lp-motion .lp-gallery .lp-tile { width: 27rem; min-height: 18rem; }
 }
 
+/* Films, page contents, dashboard screens and questions. */
+.lp-lead { margin-top: 1.25rem; max-width: 36rem; color: #a2a6af; line-height: 1.65; }
+.lp-film { display: block; width: min(100%, 60rem); aspect-ratio: 16 / 9; margin-top: 2.5rem; background: #000; border: 1px solid rgb(212 175 55 / 0.35); }
+.lp-inside { display: grid; gap: 1px; margin-top: 3.5rem; background: var(--line); border: 1px solid var(--line); }
+@media (min-width: 640px) { .lp-inside { grid-template-columns: repeat(2, 1fr); } }
+@media (min-width: 1100px) { .lp-inside { grid-template-columns: repeat(4, 1fr); } }
+.lp-inside li { background: #070707; padding: 1.75rem; }
+.lp-inside svg { color: var(--gold); }
+.lp-inside h3, .lp-points h3, .lp-screens h3 { font-size: 1.05rem; text-transform: uppercase; line-height: 1.15; margin-block: 1.1rem 0.5rem; }
+.lp-inside p, .lp-points p, .lp-screens p { color: #a2a6af; font-size: 0.9rem; line-height: 1.6; }
+.lp-points { display: grid; gap: 2rem; margin-top: 3rem; }
+@media (min-width: 760px) { .lp-points { grid-template-columns: repeat(3, 1fr); } }
+.lp-points strong { font-size: 2.5rem; font-weight: 900; color: transparent; -webkit-text-stroke: 1px rgb(212 175 55 / 0.65); }
+.lp-screens { display: grid; gap: 3rem; margin-top: 3.5rem; justify-items: center; text-align: center; }
+@media (min-width: 760px) { .lp-screens { grid-template-columns: repeat(3, 1fr); gap: 2rem; } }
+.lp-screens li { max-width: 18rem; }
+.lp-screens img { width: 100%; height: auto; border: 1px solid rgb(212 175 55 / 0.4); border-radius: 1.6rem; box-shadow: 0 2rem 3rem -1.5rem #000; }
+.lp-faq { margin-top: 3rem; border-top: 1px solid var(--line); max-width: 52rem; }
+.lp-faq details { border-bottom: 1px solid var(--line); }
+.lp-faq summary { display: flex; align-items: center; justify-content: space-between; gap: 1rem; min-height: 4rem; padding-block: 0.75rem; cursor: pointer; font-weight: 800; list-style: none; }
+.lp-faq summary::-webkit-details-marker { display: none; }
+.lp-faq summary::after { content: "+"; color: var(--gold); font-size: 1.5rem; }
+.lp-faq details[open] summary::after { content: "−"; }
+.lp-faq p { padding-bottom: 1.5rem; color: #a2a6af; line-height: 1.65; }
+
 @keyframes lp-rise { from { opacity: 0.35; translate: 0 1.5rem; } }
 @keyframes lp-drip { 50% { scale: 1 0.35; opacity: 0.4; } }

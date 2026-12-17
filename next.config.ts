@@ -15,6 +15,10 @@ const nextConfig: NextConfig = {
   poweredByHeader: false,
   // The dev badge sits on top of the phone navigation bar.
   devIndicators: false,
+  async redirects() {
+    // A short address for the public demo.
+    return [{ source: "/demo", destination: "/u/1111111111", permanent: false }];
+  },
   async headers() {
     return [
       {

@@ -13,6 +13,7 @@ import { ShareButton, type ShareTarget } from "@/components/share";
 import { ShareDetails } from "@/components/share-details";
 import { TrackTaps } from "@/components/track-taps";
 import { ThemeStyle } from "@/components/theme-style";
+import { isDemo } from "@/lib/demo";
 import { mailHref, telHref, whatsappHref } from "@/lib/links";
 import { initials } from "@/lib/mapping";
 import { brandVars, type Theme } from "@/lib/theme";
@@ -200,7 +201,7 @@ export function MasterView({ profile, companies, theme, companyHref = (slug) => 
       {/* Without a group the credit is already at the top. */}
       {profile.group && <footer className="shell flex justify-center pt-4 pb-10"><Credit /></footer>}
 
-      <SampleNotice />
+      <SampleNotice demo={isDemo(profile.handle)} />
       <TrackTaps number={profile.handle} />
       <Dock phone={profile.phone} whatsapp={profile.whatsapp} email={profile.email} targets={targets} />
     </>

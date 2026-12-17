@@ -18,7 +18,9 @@ export function Frame({ children, sections = false }: { children: React.ReactNod
         <nav className="lp-nav" aria-label="Main">
           {sections && (
             <>
+              <a href="#demo" className="lp-section-link">Demo</a>
               <a href="#platform" className="lp-section-link">Platform</a>
+              <a href="#nfc" className="lp-section-link">NFC</a>
               <a href="#how" className="lp-section-link">How it works</a>
             </>
           )}

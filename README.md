@@ -6,6 +6,7 @@ a private dashboard to manage them.
 | Address | What it is |
 |---|---|
 | `/` | Landing page |
+| `/demo` | A public demo with invented content, from `src/lib/demo.ts`; its pictures are in `public/demo`, the landing page films in `public/media` |
 | `/register`, `/admin/login` | Create a login, sign in |
 | `/forgot`, `/reset` | Reset a forgotten password |
 | `/p/[number]` | A team member's card |

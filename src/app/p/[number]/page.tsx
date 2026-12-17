@@ -12,6 +12,7 @@ import { ShareDetails } from "@/components/share-details";
 import { ThemeStyle } from "@/components/theme-style";
 import { TrackTaps } from "@/components/track-taps";
 import { TrackView } from "@/components/track-view";
+import { isDemo } from "@/lib/demo";
 import { mailHref, telHref, whatsappHref } from "@/lib/links";
 import { getMember } from "@/lib/member";
 import { getTheme } from "@/lib/repository";
@@ -87,7 +88,7 @@ export default async function MemberPage({ params }: Props) {
         />
         <ShareDetails number={member.number} to={member.name} />
       </main>
-      <SampleNotice />
+      <SampleNotice demo={isDemo(member.number)} />
       <TrackTaps number={member.number} />
       <TrackView member={member.number} />
       <Dock phone={member.phone} whatsapp={member.whatsapp} email={member.email} targets={targets} />

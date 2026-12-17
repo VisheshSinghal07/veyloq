@@ -1,12 +1,13 @@
 "use client";
 
 import { useEffect } from "react";
+import { isDemo } from "@/lib/demo";
 import { HAS_SUPABASE, SUPABASE_KEY, SUPABASE_URL } from "@/lib/env";
 
 /** Counts one visit per page per browser tab. No cookies and no visitor identity. */
 export function TrackView({ slug, handle, member }: { slug?: string; handle?: string; member?: string }) {
   useEffect(() => {
-    if (!HAS_SUPABASE) return;
+    if (!HAS_SUPABASE || isDemo(slug ?? handle ?? member ?? "")) return;
     const key = `viewed:${slug ?? handle ?? member}`;
     try {
       if (sessionStorage.getItem(key)) return;

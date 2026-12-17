@@ -1,10 +1,13 @@
 "use client";
 
 import { Bookmark } from "lucide-react";
+import { isDemo } from "@/lib/demo";
 import { PENDING_SAVE } from "@/lib/saved";
 
 /** Takes the visitor to their Saved tab, by way of sign-in if needed. */
 export function SaveProfile({ number }: { number: string }) {
+  // There is nothing to save on the demo pages.
+  if (isDemo(number)) return null;
   return (
     <a
       className="btn"

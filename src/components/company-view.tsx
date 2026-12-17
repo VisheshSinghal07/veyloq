@@ -12,6 +12,7 @@ import { ShareButton, type ShareTarget } from "@/components/share";
 import { ShareDetails } from "@/components/share-details";
 import { TrackTaps } from "@/components/track-taps";
 import { ThemeStyle } from "@/components/theme-style";
+import { isDemo } from "@/lib/demo";
 import { telHref, whatsappHref } from "@/lib/links";
 import { initials } from "@/lib/mapping";
 import { brandVars, type Theme } from "@/lib/theme";
@@ -193,7 +194,7 @@ export function CompanyView({ business, theme }: { business: Business; theme: Th
         </Section>
       </main>
 
-      <SampleNotice />
+      <SampleNotice demo={isDemo(business.slug)} />
       <TrackTaps number={business.slug} />
       <Dock phone={business.phone} whatsapp={business.whatsapp} email={business.email} targets={targets} />
     </div>

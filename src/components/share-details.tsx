@@ -3,6 +3,7 @@
 import { Send } from "lucide-react";
 import Link from "next/link";
 import { useState } from "react";
+import { isDemo } from "@/lib/demo";
 import { SUPABASE_KEY, SUPABASE_URL } from "@/lib/env";
 
 /** Lets a visitor leave their own details for the page's owner. */
@@ -20,6 +21,7 @@ export function ShareDetails({ number, to }: { number: string; to: string }) {
     if (!get("phone") && !get("email")) return setProblem("Add a phone number or an email address.");
     setProblem("");
     setState("sending");
+    if (isDemo(number)) return setState("sent");
     const response = await fetch(`${SUPABASE_URL}/rest/v1/rpc/send_lead`, {
       method: "POST",
       headers: { apikey: SUPABASE_KEY, "Content-Type": "application/json" },
@@ -30,7 +32,7 @@ export function ShareDetails({ number, to }: { number: string; to: string }) {
     setProblem("Your details could not be sent. Please try again later.");
   };
 
-  if (state === "sent") return <p role="status" className="panel mt-5 p-5 text-sm">Thank you. {to} now has your details.</p>;
+  if (state === "sent") return <p role="status" className="panel mt-5 p-5 text-sm">{isDemo(number) ? "This is a demo, so nothing was sent. On a real page," : "Thank you."} {to} {isDemo(number) ? "would now have your details." : "now has your details."}</p>;
   if (!open) return <button type="button" className="btn btn-primary mt-5" onClick={() => setOpen(true)}><Send size={16} /> Share your details</button>;
 
   return (

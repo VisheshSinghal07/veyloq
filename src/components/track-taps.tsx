@@ -1,6 +1,7 @@
 "use client";
 
 import { useEffect } from "react";
+import { isDemo } from "@/lib/demo";
 import { HAS_SUPABASE, SUPABASE_KEY, SUPABASE_URL } from "@/lib/env";
 
 function kindOf(element: HTMLElement) {
@@ -16,7 +17,7 @@ function kindOf(element: HTMLElement) {
 /** Counts each kind of button once per page per browser tab, without identifying anyone. */
 export function TrackTaps({ number }: { number: string }) {
   useEffect(() => {
-    if (!HAS_SUPABASE) return;
+    if (!HAS_SUPABASE || isDemo(number)) return;
     const count = (event: MouseEvent) => {
       const element = (event.target as Element).closest<HTMLElement>("a, [data-tap]");
       const kind = element && kindOf(element);
