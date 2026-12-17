@@ -15,7 +15,8 @@
     "android": {
       "package": "com.veyloq.app",
       "permissions": ["android.permission.NFC", "android.permission.CAMERA"],
-      "adaptiveIcon": { "backgroundColor": "#050505", "foregroundImage": "./assets/adaptive-icon.png" }
+      "adaptiveIcon": { "backgroundColor": "#050505", "foregroundImage": "./assets/adaptive-icon.png" },
+      "blockedPermissions": ["android.permission.SYSTEM_ALERT_WINDOW"]
     },
     "plugins": [["react-native-nfc-manager", { "nfcPermission": "NFC is used to write your page's link to a card." }]]
   }

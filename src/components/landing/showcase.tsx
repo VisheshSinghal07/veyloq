@@ -1,5 +1,5 @@
 // The landing page's longer story: the films, what a page holds, the dashboard and common questions.
-import { ArrowRight, Contact, FileText, Globe, Image as Photos, LayoutGrid, MessageCircle, Nfc, Palette, QrCode, ScanLine, Users, Video } from "lucide-react";
+import { ArrowRight, Contact, Download, FileText, Globe, Image as Photos, LayoutGrid, MessageCircle, Nfc, Palette, QrCode, ScanLine, Users, Video } from "lucide-react";
 import Image from "next/image";
 import Link from "next/link";
 import { Film } from "./film";
@@ -77,10 +77,27 @@ export function Details() {
         <p className="lp-lead" data-reveal>Put your VEYLOQ link on an NFC card. A tap on a phone opens your page, with nothing to type and nothing to install.</p>
         <Film name="nfc" label="Video showing an NFC card opening a VEYLOQ page" chapters={tapping} />
         <ol className="lp-points">
-          {[["Get a blank card", "Any NFC card or tag that stores a web link."], ["Write your link once", "Copy it from the Share tab into a free NFC writing app."], ["Tap to share", "Hold the card to a phone. Update your page whenever you like."]].map(([name, text], i) => (
+          {[["Get a blank card", "Any NFC card or tag that stores a web link."], ["Write your link once", "Use the VEYLOQ Android app, or any NFC writing app."], ["Tap to share", "Hold the card to a phone. Update your page whenever you like."]].map(([name, text], i) => (
             <li key={name} data-reveal><strong>0{i + 1}</strong><h3>{name}</h3><p>{text}</p></li>
           ))}
         </ol>
+      </section>
+
+      <section id="app" className="lp-wrap lp-section">
+        <div className="lp-get" data-reveal>
+          <div>
+            <p className="lp-kicker">{"// Android app"}</p>
+            <h2 className="lp-h2">Write your card<br />from your phone</h2>
+            <p className="lp-lead">Your dashboard and an NFC card writer in one app. Pick a page, hold a blank card to your phone, done.</p>
+            <a href="/downloads/veyloq.apk" download className="lp-btn lp-btn-gold mt-8"><Download className="size-4" aria-hidden />Download for Android</a>
+            <p className="lp-get-note">Free · 21 MB · Android 7 or newer, 64-bit. Writing cards needs a phone with NFC. There is no iPhone app yet.</p>
+          </div>
+          <ol>
+            {[["Download", "Tap the button on your Android phone."], ["Allow the install", "Open the file. Android asks you to allow installs from your browser, because the app is not from the Play Store."], ["Sign in and write", "Use your email and password, open NFC card and tap Write to card."]].map(([name, text], i) => (
+              <li key={name}><strong>0{i + 1}</strong><div><h3>{name}</h3><p>{text}</p></div></li>
+            ))}
+          </ol>
+        </div>
       </section>
 
       <section id="dashboard" className="lp-wrap lp-section">

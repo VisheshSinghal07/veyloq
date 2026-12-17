@@ -202,5 +202,19 @@
 .lp-faq details[open] summary::after { content: "−"; }
 .lp-faq p { padding-bottom: 1.5rem; color: #a2a6af; line-height: 1.65; }
 
+/* The Android app download. */
+.lp-get { position: relative; display: grid; grid-template-columns: minmax(0, 1fr); gap: 3rem; align-items: center; padding: clamp(1.5rem, 5vw, 3.5rem);
+  border: 1px solid var(--line); background: #0a0a0a; }
+@media (min-width: 960px) { .lp-get { grid-template-columns: minmax(0, 1.2fr) minmax(0, 1fr); } }
+.lp-get::before { content: ""; position: absolute; left: -1px; top: -1px; width: 65%; height: 2px; background: linear-gradient(90deg, var(--gold), transparent); }
+.lp-get .lp-h2 { font-size: clamp(1.6rem, 7.6vw, 3rem); }
+.lp-get .lp-btn { justify-content: center; gap: 0.75rem; text-align: center; }
+.lp-get-note { margin-top: 1rem; font-size: 0.75rem; line-height: 1.6; color: #7d818b; max-width: 26rem; }
+.lp-get li { display: flex; gap: 1.25rem; padding-block: 1.5rem; border-bottom: 1px solid var(--line); }
+.lp-get li:last-child { border-bottom: 0; }
+.lp-get strong { min-width: 2.75rem; font-size: 2rem; font-weight: 900; line-height: 1; color: transparent; -webkit-text-stroke: 1px rgb(212 175 55 / 0.65); }
+.lp-get h3 { font-size: 1.05rem; text-transform: uppercase; margin-bottom: 0.4rem; }
+.lp-get li p { color: #a2a6af; font-size: 0.9rem; line-height: 1.6; }
+
 @keyframes lp-rise { from { opacity: 0.35; translate: 0 1.5rem; } }
 @keyframes lp-drip { 50% { scale: 1 0.35; opacity: 0.4; } }

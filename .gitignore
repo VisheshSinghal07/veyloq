@@ -11,6 +11,9 @@ supabase/.branches/
 
 .vercel
 
+# The Android app offered on the landing page (built from mobile/)
+public/downloads/
+
 # Copied from node_modules before each build
 public/ocr/
 

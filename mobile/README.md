@@ -24,3 +24,16 @@ If it still fails on a long path in `react-native-safe-area-context`, add this t
     android { externalNativeBuild { cmake { buildStagingDirectory "C:/vqb/x" } } }
 
 If the compiler runs out of memory, add `--max-workers=2` to the `gradlew assembleRelease` command.
+
+## The download on the website
+
+The landing page offers `public/downloads/veyloq.apk` (not in git). After a release build,
+sign it with the private key in `%USERPROFILE%\veyloq-signing`, then deploy:
+
+```powershell
+& "$env:LOCALAPPDATA\Android\Sdk\build-tools\<version>\apksigner.bat" sign --ks "$env:USERPROFILE\veyloq-signing\veyloq-release.jks" --ks-key-alias veyloq --ks-pass "file:$env:USERPROFILE\veyloq-signing\password.txt" --out public\downloads\veyloq.apk <path to app-release.apk>
+```
+
+Build with `-PreactNativeArchitectures=arm64-v8a` to keep the file near 21 MB. Raise `version`
+and `android.versionCode` in `app.json` for each new release. Back up the signing folder:
+without it, people who installed the app cannot update it.

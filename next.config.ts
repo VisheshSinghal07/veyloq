@@ -43,6 +43,13 @@ const nextConfig: NextConfig = {
   async headers() {
     return [
       {
+        source: "/downloads/veyloq.apk",
+        headers: [
+          { key: "Content-Type", value: "application/vnd.android.package-archive" },
+          { key: "Content-Disposition", value: 'attachment; filename="veyloq.apk"' },
+        ],
+      },
+      {
         source: "/:path*",
         headers: [
           { key: "Content-Security-Policy", value: policy },
