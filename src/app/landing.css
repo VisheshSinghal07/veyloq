@@ -14,8 +14,15 @@
 .lp-nav { display: flex; align-items: center; gap: clamp(1rem, 2.5vw, 1.75rem); white-space: nowrap; }
 .lp-nav > a:not(.lp-btn) { font-size: 0.78rem; letter-spacing: 0.14em; text-transform: uppercase; color: #9a9ea8; transition: color 0.2s ease; }
 .lp-nav > a:not(.lp-btn):hover { color: #fff; }
-.lp-section-link { display: none; }
-@media (min-width: 900px) { .lp-section-link { display: inline; } }
+/* The section links: a swipeable row under the header on phones, in the header on wide screens. */
+.lp-tabs { display: flex; gap: 0.35rem; overflow-x: auto; scrollbar-width: none; padding-bottom: 0.75rem; white-space: nowrap; }
+.lp-tabs a { flex: 1 0 auto; display: grid; place-items: center; min-height: 2.5rem; padding-inline: 0.45rem; border: 1px solid var(--line);
+  font-size: 0.64rem; letter-spacing: 0.08em; text-transform: uppercase; color: #c3c6cd; transition: color 0.2s ease, border-color 0.2s ease; }
+.lp-tabs a:hover { color: #fff; border-color: var(--gold); }
+@media (min-width: 1100px) {
+  .lp-tabs { position: absolute; left: 50%; top: 50%; translate: -50% -50%; width: auto; padding: 0; gap: 1.75rem; }
+  .lp-tabs a { border: 0; padding: 0; font-size: 0.78rem; color: #9a9ea8; }
+}
 
 .lp-btn { display: inline-flex; align-items: center; justify-content: space-between; gap: 1.5rem; min-height: 2.75rem; padding: 0 1.4rem; cursor: pointer;
   font-size: 0.78rem; font-weight: 800; letter-spacing: 0.12em; text-transform: uppercase; border: 1px solid rgb(255 255 255 / 0.22); color: #fff;
@@ -101,7 +108,8 @@
 
 .lp-bar { position: sticky; top: 0; z-index: 30; background: rgb(5 5 5 / 0.78); backdrop-filter: blur(12px); border-bottom: 1px solid var(--line); }
 .lp-bar .lp-head { padding-block: 0.9rem; }
-.lp-section { scroll-margin-top: 4.5rem; }
+.lp-section { scroll-margin-top: 7.75rem; }
+@media (min-width: 1100px) { .lp-section { scroll-margin-top: 4.5rem; } }
 
 /* One identity, many companies. */
 .lp-connect { position: relative; padding-block: 4rem; border-bottom: 1px solid var(--line); }
@@ -213,7 +221,7 @@
 .lp-get li { display: flex; gap: 1.25rem; padding-block: 1.5rem; border-bottom: 1px solid var(--line); }
 .lp-get li:last-child { border-bottom: 0; }
 .lp-get strong { min-width: 2.75rem; font-size: 2rem; font-weight: 900; line-height: 1; color: transparent; -webkit-text-stroke: 1px rgb(212 175 55 / 0.65); }
-.lp-get + .lp-get { margin-top: 1.5rem; scroll-margin-top: 6rem; }
+.lp-get + .lp-get { margin-top: 1.5rem; scroll-margin-top: 8rem; }
 .lp-get-note a { color: var(--gold); text-decoration: underline; text-underline-offset: 3px; }
 .lp-get h3 { font-size: 1.05rem; text-transform: uppercase; margin-bottom: 0.4rem; }
 .lp-get li p { color: #a2a6af; font-size: 0.9rem; line-height: 1.6; }

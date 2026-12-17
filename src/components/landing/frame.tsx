@@ -4,6 +4,8 @@ import "@/app/landing.css";
 
 const archivo = Archivo({ subsets: ["latin"], variable: "--font-archivo" });
 
+const tabs = [["demo", "Demo"], ["platform", "Platform"], ["nfc", "NFC"], ["app", "App"], ["how", "How it works"]];
+
 /** Shared black-and-gold frame with the header used by the landing and sign-in pages. */
 export function Frame({ children, sections = false }: { children: React.ReactNode; sections?: boolean }) {
   return (
@@ -16,19 +18,15 @@ export function Frame({ children, sections = false }: { children: React.ReactNod
           <span>VEYLOQ<b>.</b></span>
         </Link>
         <nav className="lp-nav" aria-label="Main">
-          {sections && (
-            <>
-              <a href="#demo" className="lp-section-link">Demo</a>
-              <a href="#platform" className="lp-section-link">Platform</a>
-              <a href="#nfc" className="lp-section-link">NFC</a>
-              <a href="#app" className="lp-section-link">App</a>
-              <a href="#how" className="lp-section-link">How it works</a>
-            </>
-          )}
           <Link href="/admin/login">Sign in</Link>
           <Link href="/register" className="lp-btn lp-btn-gold">Register</Link>
         </nav>
       </header>
+      {sections && (
+        <nav className="lp-wrap lp-tabs" aria-label="Sections">
+          {tabs.map(([id, name]) => <a key={id} href={`#${id}`}>{name}</a>)}
+        </nav>
+      )}
       </div>
       {children}
     </div>
