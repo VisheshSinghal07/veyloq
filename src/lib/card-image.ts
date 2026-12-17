@@ -98,22 +98,29 @@ function patches(image: Gray): Quad[] {
 /** Where brightness changes, and in which direction. */
 type Edges = { gx: Float32Array; gy: Float32Array; size: Float32Array; floor: number; width: number; height: number };
 
-function edgesOf(image: Gray): Edges {
-  const { width, height } = image;
-  const smooth = blur(image, 1);
+function edgesOf(channels: Gray[]): Edges {
+  const { width, height } = channels[0];
   const gx = new Float32Array(width * height), gy = new Float32Array(width * height), size = new Float32Array(width * height);
   const steps = new Uint8ClampedArray(width * height);
-  for (let y = 1; y < height - 1; y++) {
-    for (let x = 1; x < width - 1; x++) {
-      const i = y * width + x;
-      const at = (dx: number, dy: number) => smooth[i + dy * width + dx];
-      gx[i] = (at(1, -1) + 2 * at(1, 0) + at(1, 1) - at(-1, -1) - 2 * at(-1, 0) - at(-1, 1)) / 4;
-      gy[i] = (at(-1, 1) + 2 * at(0, 1) + at(1, 1) - at(-1, -1) - 2 * at(0, -1) - at(1, -1)) / 4;
-      size[i] = Math.hypot(gx[i], gy[i]);
-      steps[i] = size[i];
+  // At each point the channel that changes most counts, so a colour edge shows even where the
+  // two sides are equally bright.
+  for (const channel of channels) {
+    const smooth = blur(channel, 1);
+    for (let y = 1; y < height - 1; y++) {
+      for (let x = 1; x < width - 1; x++) {
+        const i = y * width + x;
+        const at = (dx: number, dy: number) => smooth[i + dy * width + dx];
+        const across = (at(1, -1) + 2 * at(1, 0) + at(1, 1) - at(-1, -1) - 2 * at(-1, 0) - at(-1, 1)) / 4;
+        const down = (at(-1, 1) + 2 * at(0, 1) + at(1, 1) - at(-1, -1) - 2 * at(0, -1) - at(1, -1)) / 4;
+        const change = Math.hypot(across, down);
+        if (change <= size[i]) continue;
+        gx[i] = across;
+        gy[i] = down;
+        size[i] = steps[i] = change;
+      }
     }
   }
-  return { gx, gy, size, floor: Math.max(9, percentile(steps, 0.88)), width, height };
+  return { gx, gy, size, floor: Math.max(7, percentile(steps, 0.8)), width, height };
 }
 
 /** A straight line: every point where x·cos + y·sin = rho. */
@@ -136,18 +143,18 @@ function linesOf({ gx, gy, size, floor, width, height }: Edges): Line[] {
     }
   }
   const lines: Line[] = [];
-  const least = Math.min(width, height) * 0.12;
-  while (lines.length < 28) {
+  const least = Math.min(width, height) * 0.09;
+  while (lines.length < 48) {
     let top = 0;
     for (let i = 1; i < votes.length; i++) if (votes[i] > votes[top]) top = i;
     if (votes[top] < least) break;
     const angle = (top / bins) | 0, rho = (top % bins) * 2 - reach;
     lines.push({ angle, rho });
     // The same edge must not be picked twice. A line turned half way round has its rho mirrored.
-    for (let turn = -8; turn <= 8; turn++) {
+    for (let turn = -5; turn <= 5; turn++) {
       const raw = angle + turn, near = ((raw % 180) + 180) % 180;
       const centre = Math.round(((raw === near ? rho : -rho) + reach) / 2);
-      for (let b = Math.max(0, centre - 5); b <= Math.min(bins - 1, centre + 5); b++) votes[near * bins + b] = 0;
+      for (let b = Math.max(0, centre - 3); b <= Math.min(bins - 1, centre + 3); b++) votes[near * bins + b] = 0;
     }
   }
   return lines;
@@ -174,7 +181,7 @@ const length = (a: Point, b: Point) => Math.hypot(a.x - b.x, a.y - b.y);
 const SHAPES = [1.75, 1.545, 1.586, 1, 1.5];
 
 /** How well four corners explain the edges in the picture. Zero when they plainly do not. */
-function judge(edges: Edges, image: Gray, quad: Quad): number {
+function judge(edges: Edges, channels: Gray[], quad: Quad): number {
   const { gx, gy, size, floor, width, height } = edges;
   const area = quadArea(quad) / (width * height);
   if (area < 0.09 || area > 0.93) return 0;
@@ -200,11 +207,11 @@ function judge(edges: Edges, image: Gray, quad: Quad): number {
         if (size[i] >= floor && Math.abs(gx[i] * nx + gy[i] * ny) > 0.85 * size[i]) { onEdge++; break; }
       }
       // A card is lighter or darker than what is around it all along a side.
-      const level = (off: number) => {
-        const px = Math.min(width - 1, Math.max(0, Math.round(x + nx * off))), py = Math.min(height - 1, Math.max(0, Math.round(y + ny * off)));
-        return image.data[py * width + px];
-      };
-      const step = level(3) - level(-3);
+      const at = (off: number) =>
+        Math.min(height - 1, Math.max(0, Math.round(y + ny * off))) * width + Math.min(width - 1, Math.max(0, Math.round(x + nx * off)));
+      const into = at(3), outof = at(-3);
+      let step = 0;
+      for (const { data } of channels) if (Math.abs(data[into] - data[outof]) > Math.abs(step)) step = data[into] - data[outof];
       contrast += Math.min(80, Math.abs(step)) / (samples * 4);
       if (step > 6) lighter++;
       else if (step < -6) darker++;
@@ -218,7 +225,7 @@ function judge(edges: Edges, image: Gray, quad: Quad): number {
   const known = Math.max(...SHAPES.map((s) => Math.exp(-(((ratio - s) / 0.11) ** 2))));
   // Among outlines that fit, the larger one is the card and the smaller ones are print on it.
   // A shadow has an outline too, but a fainter one than the card that casts it.
-  return mean ** 4 * weakest * area ** 0.9 * contrast ** 0.3 * (1 + 0.35 * known);
+  return mean ** 3 * weakest * area ** 1.2 * contrast ** 0.3 * (1 + 0.5 * known);
 }
 
 /** Every sensible rectangle that the straight edges can make. */
@@ -243,7 +250,7 @@ function rectangles(lines: Line[], width: number, height: number): Quad[] {
 }
 
 /** Nudges each corner until the outline sits as closely as it can on the card's edges. */
-function settle(edges: Edges, image: Gray, start: Quad, score: number): Quad {
+function settle(edges: Edges, channels: Gray[], start: Quad, score: number): Quad {
   let quad = start, best = score;
   for (const step of [4, 2, 1]) {
     for (let corner = 0; corner < 4; corner++) {
@@ -251,7 +258,7 @@ function settle(edges: Edges, image: Gray, start: Quad, score: number): Quad {
         const next = quad.map((p, i) => (i === corner
           ? { x: Math.min(edges.width - 1, Math.max(0, p.x + dx * step)), y: Math.min(edges.height - 1, Math.max(0, p.y + dy * step)) }
           : p)) as Quad;
-        const value = judge(edges, image, next);
+        const value = judge(edges, channels, next);
         if (value > best) { best = value; quad = next; }
       }
     }
@@ -259,22 +266,68 @@ function settle(edges: Edges, image: Gray, start: Quad, score: number): Quad {
   return quad;
 }
 
+/** Fits a straight line to the edge points along each side, then meets the lines at the corners. */
+function fit(edges: Edges, quad: Quad): Quad | null {
+  const { gx, gy, size, floor, width, height } = edges;
+  const lines = quad.map((a, side) => {
+    const b = quad[(side + 1) % 4], long = length(a, b) || 1;
+    const nx = -(b.y - a.y) / long, ny = (b.x - a.x) / long;
+    let points: Point[] = [];
+    for (let k = 0; k < 60; k++) {
+      const t = 0.08 + (0.84 * k) / 59;
+      let best: Point | null = null, strongest = floor;
+      for (let off = -5; off <= 5; off++) {
+        const x = Math.round(a.x + (b.x - a.x) * t + nx * off), y = Math.round(a.y + (b.y - a.y) * t + ny * off);
+        if (x < 0 || y < 0 || x >= width || y >= height) continue;
+        const i = y * width + x;
+        if (size[i] >= strongest && Math.abs(gx[i] * nx + gy[i] * ny) > 0.85 * size[i]) { strongest = size[i]; best = { x, y }; }
+      }
+      if (best) points.push(best);
+    }
+    let line: { x: number; y: number; dx: number; dy: number } | null = null;
+    // Fitted three times, each time without the points that strayed from the last fit.
+    for (const stray of [3, 1.8, 1.2]) {
+      if (points.length < 12) return null;
+      const x = points.reduce((s, p) => s + p.x, 0) / points.length, y = points.reduce((s, p) => s + p.y, 0) / points.length;
+      let xx = 0, xy = 0, yy = 0;
+      for (const p of points) { xx += (p.x - x) ** 2; xy += (p.x - x) * (p.y - y); yy += (p.y - y) ** 2; }
+      const angle = 0.5 * Math.atan2(2 * xy, xx - yy);
+      line = { x, y, dx: Math.cos(angle), dy: Math.sin(angle) };
+      points = points.filter((p) => Math.abs((p.x - x) * line!.dy - (p.y - y) * line!.dx) <= stray);
+    }
+    return line;
+  });
+  const corners = lines.map((two, i) => {
+    const one = lines[(i + 3) % 4];
+    if (!one || !two) return null;
+    const det = one.dx * two.dy - one.dy * two.dx;
+    if (Math.abs(det) < 0.3) return null;
+    const t = ((two.x - one.x) * two.dy - (two.y - one.y) * two.dx) / det;
+    const x = one.x + one.dx * t, y = one.y + one.dy * t;
+    return Math.hypot(x - quad[i].x, y - quad[i].y) > 14 ? null : { x: Math.min(width - 1, Math.max(0, x)), y: Math.min(height - 1, Math.max(0, y)) };
+  });
+  return corners.every(Boolean) ? (corners as Quad) : null;
+}
+
 /**
  * Looks for the outline of a card: straight edges that close into a rectangle, favouring the
- * usual card shapes. Give it a small copy of the photo (about 400 pixels). Null when unsure.
+ * usual card shapes. Give it a small copy of the photo (about 400 pixels), with its colour
+ * channels in `tints` if there are any. Null when unsure.
  */
-export function findCard(image: Gray): Quad | null {
-  const edges = edgesOf(image);
+export function findCard(image: Gray, tints: Gray[] = []): Quad | null {
+  const channels = [image, ...tints];
+  const edges = edgesOf(channels);
   const candidates = [...rectangles(linesOf(edges), image.width, image.height), ...patches(image).map((q) => ordered(q))];
-  const ranked = candidates.map((quad) => ({ quad, score: judge(edges, image, quad) })).filter((c) => c.score > 0).sort((a, b) => b.score - a.score);
+  const ranked = candidates.map((quad) => ({ quad, score: judge(edges, channels, quad) })).filter((c) => c.score > 0).sort((a, b) => b.score - a.score);
   if (!ranked.length) return null;
   let best = ranked[0];
   for (const c of ranked.slice(0, 5)) {
-    const quad = settle(edges, image, c.quad, c.score);
-    const score = judge(edges, image, quad);
+    const quad = settle(edges, channels, c.quad, c.score);
+    const score = judge(edges, channels, quad);
     if (score > best.score) best = { quad, score };
   }
-  return best.quad;
+  const fitted = fit(edges, best.quad);
+  return fitted && judge(edges, channels, fitted) > best.score * 0.85 ? fitted : best.quad;
 }
 
 /** Solves for the eight numbers that map the flat card back onto the four corners in the photo. */

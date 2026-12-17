@@ -45,7 +45,10 @@ function canvasOf({ data, width, height }: Gray) {
 /** Where the card seems to be, as shares of the photo's width and height. */
 function locate(photo: HTMLCanvasElement): { quad: Quad; found: boolean } {
   const small = copy(photo, 400);
-  const found = findCard(grayOf(small));
+  const { data } = small.getContext("2d")!.getImageData(0, 0, small.width, small.height);
+  // Red, green and blue on their own: a coloured card can be as bright as the table it lies on.
+  const tints = [0, 1, 2].map((c) => ({ data: new Uint8ClampedArray(data.filter((_, i) => i % 4 === c)), width: small.width, height: small.height }));
+  const found = findCard(grayOf(small), tints);
   const quad = found ?? [{ x: 0, y: 0 }, { x: small.width, y: 0 }, { x: small.width, y: small.height }, { x: 0, y: small.height }];
   return { quad: quad.map((p) => ({ x: p.x / small.width, y: p.y / small.height })) as Quad, found: !!found };
 }
