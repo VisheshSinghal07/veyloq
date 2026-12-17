@@ -1,39 +1,55 @@
-# VEYLOQ mobile
+# VEYLOQ phone app
 
-Expo (React Native) app: the website's dashboard, an NFC card writer and a how-to.
+A native app for owners: sign in, see visits, share pages and their QR codes, write NFC cards, edit
+details and keep contacts (including scanned paper cards). It talks to the same database as the
+website, under the same access rules. Gallery, documents, team cards, colours and saved pages are
+edited on the website.
 
-NFC needs native code, so this does not run in Expo Go.
+| Folder | What is in it |
+|---|---|
+| `App.tsx` | Start-up animation, tab bar and screen transitions |
+| `src/screens/` | One file for each screen |
+| `src/ui.tsx` | Buttons, fields, sheets, popups, icons and motion |
+| `src/data.tsx` | Loading and saving |
+| `src/card.ts` | NFC reading and writing |
+| `modules/card-reader/` | Reads the writing on a scanned paper card (Google ML Kit, on the phone) |
+| `src/config.ts` | Website and database addresses (public values) |
 
-```
+## Run and check
+
+```powershell
 npm install
-npx expo run:android --variant release   # phone connected with USB debugging on
+npx tsc --noEmit
+npx expo run:android
 ```
 
-The APK is written to `android/app/build/outputs/apk/release/`. It is signed with the debug key: fine for
-your own phones, not for the Play Store. iPhone needs a Mac or EAS, and a paid Apple developer account for NFC.
+`EXPO_PUBLIC_SITE_URL`, `EXPO_PUBLIC_SUPABASE_URL` and `EXPO_PUBLIC_SUPABASE_KEY` override the
+live addresses, for testing against a local database. Google sign-in is not in the app.
 
-`EXPO_PUBLIC_SITE_URL` points the app at another copy of the site.
+## Building on this Windows computer
 
-On Windows the build fails with "Filename longer than 260 characters" in a deeply nested folder. Copy this
-folder (without `node_modules` and `android`) somewhere short such as `C:\vqb` and build there. Use the
-JDK that comes with Android Studio (`C:\Program Files\Android\Android Studio\jbr`) as `JAVA_HOME`.
+The folder path in OneDrive is too long for the Android build, so build from a short copy
+(`C:\vqb`), with `ANDROID_HOME` set and Android Studio's Java. After `npx expo prebuild -p android`
+add this to the end of `android/app/build.gradle`:
 
-If it still fails on a long path in `react-native-safe-area-context`, add this to the generated
-`android/app/build.gradle` in that short copy:
+```
+android { externalNativeBuild { cmake { buildStagingDirectory "C:/vqb/x" } } }
+```
 
-    android { externalNativeBuild { cmake { buildStagingDirectory "C:/vqb/x" } } }
+Then, in `android`:
 
-If the compiler runs out of memory, add `--max-workers=2` to the `gradlew assembleRelease` command.
+```powershell
+.\gradlew.bat assembleRelease -PreactNativeArchitectures=arm64-v8a --max-workers=2
+```
 
 ## The download on the website
 
-The landing page offers `public/downloads/veyloq.apk` (not in git). After a release build,
-sign it with the private key in `%USERPROFILE%\veyloq-signing`, then deploy:
+The landing page offers `public/downloads/veyloq.apk` (not in git). Sign the release build with the
+private key in `%USERPROFILE%\veyloq-signing`, then deploy:
 
 ```powershell
 & "$env:LOCALAPPDATA\Android\Sdk\build-tools\<version>\apksigner.bat" sign --ks "$env:USERPROFILE\veyloq-signing\veyloq-release.jks" --ks-key-alias veyloq --ks-pass "file:$env:USERPROFILE\veyloq-signing\password.txt" --out public\downloads\veyloq.apk <path to app-release.apk>
 ```
 
-Build with `-PreactNativeArchitectures=arm64-v8a` to keep the file near 21 MB. Raise `version`
-and `android.versionCode` in `app.json` for each new release. Back up the signing folder:
-without it, people who installed the app cannot update it.
+Raise `version` and `android.versionCode` in `app.json` for each new release. Back up the signing
+folder: without it, people who installed the app cannot update it.

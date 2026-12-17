@@ -2,7 +2,7 @@
   "expo": {
     "name": "VEYLOQ",
     "slug": "veyloq",
-    "version": "1.0.0",
+    "version": "2.0.0",
     "orientation": "portrait",
     "icon": "./assets/icon.png",
     "userInterfaceStyle": "dark",
@@ -10,14 +10,43 @@
     "ios": {
       "bundleIdentifier": "com.veyloq.app",
       "supportsTablet": false,
-      "infoPlist": { "NSCameraUsageDescription": "The camera is used to scan paper business cards." }
+      "infoPlist": {
+        "NSCameraUsageDescription": "The camera is used for your photo and to scan paper business cards."
+      }
     },
     "android": {
       "package": "com.veyloq.app",
-      "permissions": ["android.permission.NFC", "android.permission.CAMERA"],
-      "adaptiveIcon": { "backgroundColor": "#050505", "foregroundImage": "./assets/adaptive-icon.png" },
-      "blockedPermissions": ["android.permission.SYSTEM_ALERT_WINDOW"]
+      "permissions": [
+        "android.permission.NFC",
+        "android.permission.CAMERA"
+      ],
+      "adaptiveIcon": {
+        "backgroundColor": "#050505",
+        "foregroundImage": "./assets/adaptive-icon.png"
+      },
+      "blockedPermissions": [
+        "android.permission.SYSTEM_ALERT_WINDOW",
+        "android.permission.RECORD_AUDIO"
+      ],
+      "versionCode": 2
     },
-    "plugins": [["react-native-nfc-manager", { "nfcPermission": "NFC is used to write your page's link to a card." }]]
+    "plugins": [
+      [
+        "react-native-nfc-manager",
+        {
+          "nfcPermission": "NFC is used to write your page's link to a card."
+        }
+      ],
+      "expo-web-browser",
+      "expo-font",
+      [
+        "expo-image-picker",
+        {
+          "cameraPermission": "The camera is used for your photo and to scan paper business cards.",
+          "microphonePermission": false,
+          "photosPermission": "Choose your photo, logo or a card to scan."
+        }
+      ]
+    ]
   }
 }
