@@ -1,5 +1,13 @@
 {
   "$schema": "https://openapi.vercel.sh/vercel.json",
   "regions": ["bom1"],
-  "crons": [{ "path": "/api/keep-alive", "schedule": "30 3 * * *" }]
+  "crons": [
+    { "path": "/api/keep-alive", "schedule": "30 3 * * *" },
+    { "path": "/api/keep-alive/random", "schedule": "10 1 * * *" },
+    { "path": "/api/keep-alive/random", "schedule": "25 5 * * *" },
+    { "path": "/api/keep-alive/random", "schedule": "40 9 * * *" },
+    { "path": "/api/keep-alive/random", "schedule": "5 13 * * *" },
+    { "path": "/api/keep-alive/random", "schedule": "20 17 * * *" },
+    { "path": "/api/keep-alive/random", "schedule": "50 21 * * *" }
+  ]
 }
