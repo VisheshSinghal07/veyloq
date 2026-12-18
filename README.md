@@ -68,7 +68,8 @@ A new company is a private draft until you press **Publish**.
 | `/privacy`, `/terms` | Privacy notice and terms |
 
 Numbers are 10 random digits, so a page is found only by someone who was given its link.
-"New link" replaces the number and the old link stops working.
+A link is permanent: the database refuses to change its number, so printed cards and QR codes keep
+working. It ends only when the page, or the whole account, is deleted.
 
 ## The Android app
 

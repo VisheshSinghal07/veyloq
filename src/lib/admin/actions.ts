@@ -1,6 +1,5 @@
 "use server";
 
-import { randomInt } from "node:crypto";
 import { revalidatePath } from "next/cache";
 import { headers } from "next/headers";
 import { redirect } from "next/navigation";
@@ -167,23 +166,6 @@ export async function setCompanyStatus(id: string, status: "draft" | "published"
   const { supabase, accountId } = await ownCompany(id);
   z.enum(["draft", "published", "archived"]).parse(status);
   const { error } = await supabase.from("businesses").update({ status }).eq("id", id).eq("account_id", accountId);
-  if (error) throw new Error(error.message);
-  refresh();
-}
-
-const linkNumber = () => String(randomInt(1_000_000_000, 10_000_000_000));
-
-/** Gives a page a new address, so that links already sent out stop working. */
-export async function newCompanyLink(id: string) {
-  const { supabase, accountId } = await ownCompany(id);
-  const { error } = await supabase.from("businesses").update({ slug: linkNumber() }).eq("id", id).eq("account_id", accountId);
-  if (error) throw new Error(error.message);
-  refresh();
-}
-
-export async function newProfileLink() {
-  const { supabase, accountId } = await requireMember();
-  const { error } = await supabase.from("profiles").update({ handle: linkNumber() }).eq("account_id", accountId);
   if (error) throw new Error(error.message);
   refresh();
 }

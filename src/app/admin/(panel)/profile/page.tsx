@@ -6,7 +6,7 @@ import { AdminForm } from "@/components/admin/form";
 import { Numbers } from "@/components/admin/numbers";
 import { Rows } from "@/components/admin/rows";
 import { ImageUpload } from "@/components/admin/uploads";
-import { deleteMyAccount, newProfileLink, saveProfile } from "@/lib/admin/actions";
+import { deleteMyAccount, saveProfile } from "@/lib/admin/actions";
 import { requireMember } from "@/lib/admin/auth";
 import { assetUrl, type ProfileRow } from "@/lib/mapping";
 import { SITE_URL } from "@/lib/site";
@@ -29,7 +29,6 @@ export default async function EditProfile() {
         <p className="row-id text-sm break-all">{SITE_URL}/u/{p.handle}</p>
         <div className="row-acts">
           <CopyButton text={`${SITE_URL}/u/${p.handle}`} />
-          <ActionButton action={newProfileLink} question="Make a new link? The old link and QR code will stop working.">New link</ActionButton>
         </div>
       </section>
 

@@ -6,7 +6,7 @@ import { Field } from "@/components/admin/fields";
 import { AdminForm } from "@/components/admin/form";
 import { ImageUpload } from "@/components/admin/uploads";
 import { requireMember } from "@/lib/admin/auth";
-import { deleteTeamMember, newMemberLink, saveTeamMember } from "@/lib/admin/team";
+import { deleteTeamMember, saveTeamMember } from "@/lib/admin/team";
 import { assetUrl } from "@/lib/mapping";
 import { SITE_URL } from "@/lib/site";
 
@@ -27,7 +27,6 @@ export default async function EditMember({ params }: { params: Promise<{ id: str
         <div className="row-acts">
         <CopyButton text={link} />
         <a href={`/p/${m.number}`} target="_blank" className="btn">Open card</a>
-        <ActionButton action={newMemberLink.bind(null, m.id)} question="Make a new link? The old link and QR code will stop working.">New link</ActionButton>
         </div>
         <p className="w-full text-xs text-silver">The card opens only while the company is published.</p>
       </section>

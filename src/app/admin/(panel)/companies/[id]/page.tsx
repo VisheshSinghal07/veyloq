@@ -10,7 +10,7 @@ import { Numbers } from "@/components/admin/numbers";
 import { Rows } from "@/components/admin/rows";
 import { Tabs } from "@/components/admin/tabs";
 import { DocumentUpload, ImageUpload } from "@/components/admin/uploads";
-import { deleteCompany, deleteDocument, newCompanyLink, saveCompany, setCompanyStatus, setDocumentVisibility } from "@/lib/admin/actions";
+import { deleteCompany, deleteDocument, saveCompany, setCompanyStatus, setDocumentVisibility } from "@/lib/admin/actions";
 import { requireMember } from "@/lib/admin/auth";
 import { PLATFORMS } from "@/lib/admin/schema";
 import { addTeamMember } from "@/lib/admin/team";
@@ -51,7 +51,6 @@ export default async function EditCompany({ params }: { params: Promise<{ id: st
           <p className="row-id text-sm break-all">{SITE_URL}/{c.slug}</p>
           <div className="row-acts">
           <CopyButton text={`${SITE_URL}/${c.slug}`} />
-          <ActionButton action={newCompanyLink.bind(null, c.id)} question="Make a new link? The old link and QR code will stop working.">New link</ActionButton>
           </div>
         </div>
         <p className="w-full text-xs text-silver">Save your changes first. Changes to a published company appear on the live page as soon as you save.</p>

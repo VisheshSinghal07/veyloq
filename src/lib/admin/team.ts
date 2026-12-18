@@ -1,6 +1,5 @@
 "use server";
 
-import { randomInt } from "node:crypto";
 import { revalidatePath } from "next/cache";
 import { redirect } from "next/navigation";
 import { z } from "zod";
@@ -34,14 +33,6 @@ export async function saveTeamMember(id: string, _state: FormState, form: FormDa
   if (error) return fail("Could not save.");
   refresh();
   return { ok: true, message: "Saved." };
-}
-
-export async function newMemberLink(id: string) {
-  const { supabase, accountId } = await requireMember();
-  const number = String(randomInt(1_000_000_000, 10_000_000_000));
-  const { error } = await supabase.from("team_members").update({ number }).eq("id", uuid.parse(id)).eq("account_id", accountId);
-  if (error) throw new Error(error.message);
-  refresh();
 }
 
 export async function deleteTeamMember(businessId: string, id: string) {

@@ -88,6 +88,7 @@ try {
   check("visitor cannot list files", blocked(await anon.storage.from("documents").list(`${account.id}/${draft.id}`)));
   check("visitor can find a published document by its id", !blocked(await anon.rpc("public_document", { target: doc.id })));
   check("a name cannot be used as an address", !!(await owner.from("businesses").update({ slug: "access-test" }).eq("id", draft.id)).error);
+  check("a link number can never be changed", !!(await owner.from("businesses").update({ slug: "2345678901" }).eq("id", draft.id)).error);
   check("visitor can open its file once published", !(await anon.storage.from("documents").createSignedUrl(path, 60)).error);
   await owner.from("business_documents").update({ is_public: false }).eq("id", doc.id);
   check("visitor cannot find a hidden document", blocked(await anon.rpc("public_document", { target: doc.id })));

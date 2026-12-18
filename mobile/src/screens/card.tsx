@@ -75,7 +75,7 @@ const GUIDE: [title: string, body: string][] = [
   ["Test it", "Close the app and touch the card to your phone. Your page should open. Try a second phone too."],
 ];
 const ASKED: [q: string, a: string][] = [
-  ["I changed my details. Write again?", "No. The card holds only your link, so changes show straight away. Write again only if your page gets a new link."],
+  ["I changed my details. Write again?", "No. The card holds only your link, so changes show straight away. Your link is permanent."],
   ["Does the other person need this app?", "No. Most recent phones open the link by themselves. Android phones need NFC switched on."],
   ["Nothing happens when I tap", "Take off a thick or metal case, hold the card flat and move it slowly over the phone."],
   ["Can someone change my card?", "Someone holding it could rewrite it, because cards are not locked. Use Check a card now and then."],
