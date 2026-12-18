@@ -19,3 +19,6 @@ public/ocr/
 
 # OCR language data downloaded at runtime
 *.traineddata
+
+# Local tool settings
+.claude/
