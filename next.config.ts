@@ -49,6 +49,8 @@ const nextConfig: NextConfig = {
           { key: "Content-Disposition", value: 'attachment; filename="veyloq.apk"' },
         ],
       },
+      // Whether these pages redirect depends on who is signed in, so they must never be reused.
+      ...["/admin/login", "/register", "/forgot", "/reset"].map((source) => ({ source, headers: [{ key: "Cache-Control", value: "no-store" }] })),
       {
         source: "/:path*",
         headers: [

@@ -1,10 +1,10 @@
 "use server";
 
 import { revalidatePath } from "next/cache";
-import { headers } from "next/headers";
+import { cookies, headers } from "next/headers";
 import { redirect } from "next/navigation";
 import { z } from "zod";
-import { HAS_SUPABASE } from "../env";
+import { COOKIE_OPTIONS, HAS_SUPABASE } from "../env";
 import { SITE_URL } from "../site";
 import { serverClient } from "../supabase/server";
 import { requireMember } from "./auth";
@@ -85,9 +85,13 @@ export async function register(_state: FormState, form: FormData): Promise<FormS
   const supabase = await serverClient();
   const { data, error } = await supabase.auth.signUp({ ...input.data, options: { emailRedirectTo: await returnAddress() } });
   if (error) {
-    if (error.status === 429) return fail("Too many attempts. Wait a while and try again.");
+    // The real reason goes to the server log; the person sees what they can act on.
+    console.error("Register failed:", error.status, error.code, error.message);
+    if (error.status === 429 || error.code === "over_email_send_rate_limit") return fail("Too many attempts. Wait a while and try again.");
     if (error.code === "weak_password") return fail("Choose a stronger password.");
-    return fail("Could not register with these details. If you already have an account, sign in.");
+    if (error.code === "user_already_exists" || error.code === "email_exists") return fail("This email already has an account. Sign in instead.");
+    if (error.code === "email_address_invalid" || error.code === "validation_failed") return fail("That email address does not look right. Check it and try again.");
+    return fail("We could not finish registering just now. Nothing was created, so please try again in a few minutes.");
   }
   if (data.session) redirect("/admin/welcome");
   return done("Check your email for a confirmation link, then sign in.");
@@ -107,6 +111,11 @@ export async function createAccount(_state: FormState, form: FormData): Promise<
 export async function signOut() {
   const supabase = await serverClient();
   await supabase.auth.signOut();
+  // Expire every sign-in cookie ourselves too, so nothing can sign the person straight back in.
+  const store = await cookies();
+  for (const { name } of store.getAll()) {
+    if (name.startsWith("sb-")) store.set(name, "", { path: "/", maxAge: 0, secure: COOKIE_OPTIONS.secure });
+  }
   redirect("/admin/login");
 }
 

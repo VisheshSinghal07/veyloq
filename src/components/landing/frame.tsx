@@ -1,5 +1,6 @@
 import { Archivo } from "next/font/google";
 import Link from "next/link";
+import { AuthLinks } from "./auth-links";
 import "@/app/landing.css";
 
 const archivo = Archivo({ subsets: ["latin"], variable: "--font-archivo" });
@@ -19,8 +20,7 @@ export function Frame({ children, sections = false }: { children: React.ReactNod
         </Link>
         <nav className="lp-nav" aria-label="Main">
           {sections && tabs.map(([id, name]) => <a key={id} href={`#${id}`} className="lp-section-link">{name}</a>)}
-          <Link href="/admin/login">Sign in</Link>
-          <Link href="/register" className="lp-btn lp-btn-gold">Register</Link>
+          <AuthLinks />
         </nav>
       </header>
       {sections && (
