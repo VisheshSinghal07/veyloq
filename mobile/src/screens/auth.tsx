@@ -4,21 +4,24 @@ import { Animated, Easing, KeyboardAvoidingView, Pressable, ScrollView, StyleShe
 import { useSafeAreaInsets } from "react-native-safe-area-context";
 import { LinearGradient } from "expo-linear-gradient";
 import { SITE } from "../config";
+import { DeleteAccount } from "../delete-account";
 import { supabase } from "../supabase";
 import { color, font, type } from "../theme";
-import { Button, Diamond, Field, Reveal, useToast } from "../ui";
+import { Button, Diamond, Field, Reveal, useCalm, useToast } from "../ui";
 
 /** A business card that drifts and catches the light. */
 function FloatingCard() {
   const drift = useRef(new Animated.Value(0)).current;
+  const calm = useCalm();
   useEffect(() => {
+    if (calm) return;
     const loop = Animated.loop(Animated.sequence([
       Animated.timing(drift, { toValue: 1, duration: 3200, easing: Easing.inOut(Easing.sin), useNativeDriver: true }),
       Animated.timing(drift, { toValue: 0, duration: 3200, easing: Easing.inOut(Easing.sin), useNativeDriver: true }),
     ]));
     loop.start();
     return () => loop.stop();
-  }, [drift]);
+  }, [drift, calm]);
   const between = (a: string, b: string) => drift.interpolate({ inputRange: [0, 1], outputRange: [a, b] });
   return (
     <Animated.View style={[s.card, { transform: [{ perspective: 900 }, { rotateX: between("10deg", "-4deg") }, { rotateY: between("-16deg", "14deg") }, { rotateZ: "-5deg" }, { translateY: drift.interpolate({ inputRange: [0, 1], outputRange: [6, -10] }) }] }]}>
@@ -31,6 +34,16 @@ function FloatingCard() {
       </View>
     </Animated.View>
   );
+}
+
+/** What went wrong with registering, in words the person can act on. */
+function registerProblem(error: { status?: number; code?: string }) {
+  if (!error.status) return "No connection. Check your internet and try again.";
+  if (error.status === 429 || error.code === "over_email_send_rate_limit") return "Too many attempts. Wait a few minutes and try again.";
+  if (error.code === "weak_password") return "Choose a stronger password.";
+  if (error.code === "user_already_exists" || error.code === "email_exists") return "This email already has an account. Sign in instead.";
+  if (error.code === "email_address_invalid" || error.code === "validation_failed") return "That email address does not look right.";
+  return "We could not finish registering just now. Please try again in a few minutes.";
 }
 
 export function Auth() {
@@ -47,7 +60,7 @@ export function Auth() {
     setBusy(true);
     if (joining) {
       const { data, error } = await supabase.auth.signUp({ email: email.trim(), password, options: { emailRedirectTo: `${SITE}/auth/confirm` } });
-      if (error) toast("Could not register with these details. If you already have an account, sign in.", true);
+      if (error) toast(registerProblem(error), true);
       else if (!data.session) { toast("Check your email for a confirmation link, then sign in."); setJoining(false); }
     } else {
       const { error } = await supabase.auth.signInWithPassword({ email: email.trim(), password });
@@ -72,7 +85,12 @@ export function Auth() {
             <Pressable onPress={() => setJoining(!joining)} hitSlop={10}><Text style={s.link}>{joining ? "I have an account" : "Create an account"}</Text></Pressable>
             {!joining && <Pressable onPress={() => WebBrowser.openBrowserAsync(`${SITE}/forgot`)} hitSlop={10}><Text style={s.quiet}>Forgot password</Text></Pressable>}
           </View>
-          {!joining && <Text style={[type.small, { textAlign: "center" }]}>Signed up with Google? Use Forgot password once to set a password for the app.</Text>}
+          {joining && (
+            <Text style={[type.small, { textAlign: "center" }]}>
+              By creating an account you agree to the <Text style={s.inline} onPress={() => WebBrowser.openBrowserAsync(`${SITE}/terms`)}>terms</Text> and{" "}
+              <Text style={s.inline} onPress={() => WebBrowser.openBrowserAsync(`${SITE}/privacy`)}>privacy notice</Text>.
+            </Text>
+          )}
         </Reveal>
       </ScrollView>
     </KeyboardAvoidingView>
@@ -84,6 +102,7 @@ export function Onboarding({ done }: { done: () => Promise<void> }) {
   const toast = useToast();
   const [name, setName] = useState("");
   const [busy, setBusy] = useState(false);
+  const [deleting, setDeleting] = useState(false);
   async function create() {
     if (!name.trim()) return toast("Enter your name.", true);
     setBusy(true);
@@ -99,6 +118,8 @@ export function Onboarding({ done }: { done: () => Promise<void> }) {
       <Field label="Your name" value={name} onChangeText={setName} autoFocus maxLength={80} onSubmitEditing={create} />
       <Button title="Create my page" busy={busy} onPress={create} />
       <Button quiet title="Sign out" onPress={() => supabase.auth.signOut({ scope: "local" })} />
+      <Pressable onPress={() => setDeleting(true)} hitSlop={10}><Text style={[s.quiet, { textAlign: "center" }]}>Delete my account</Text></Pressable>
+      <DeleteAccount open={deleting} close={() => setDeleting(false)} />
     </View>
   );
 }
@@ -111,4 +132,5 @@ const s = StyleSheet.create({
   links: { flexDirection: "row", justifyContent: "space-between" },
   link: { color: color.gold, fontFamily: font.bold, fontSize: 14 },
   quiet: { color: color.silver, fontFamily: font.body, fontSize: 14 },
+  inline: { color: color.gold },
 });

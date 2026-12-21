@@ -1,11 +1,11 @@
 import { LinearGradient } from "expo-linear-gradient";
-import { useEffect, useRef, useState } from "react";
+import { useContext, useEffect, useRef, useState } from "react";
 import { Animated, Pressable, Share, StyleSheet, Text, View } from "react-native";
 import { pagesOf, useData } from "../data";
 import { useNav } from "../nav";
 import { Qr } from "../qr";
 import { color, font, type } from "../theme";
-import { Avatar, Button, Diamond, Icon, Panel, Pill, Press, Reveal, spring, tap, timing } from "../ui";
+import { Avatar, Button, Diamond, Icon, Panel, Pill, Press, Reveal, spring, Still, tap, timing } from "../ui";
 
 /** The person's own card. Tap it and it turns over to show the QR code. */
 function FlipCard() {
@@ -45,8 +45,10 @@ function FlipCard() {
 
 /** A number that counts up to its value. */
 function Count({ to }: { to: number }) {
-  const [shown, setShown] = useState(0);
+  const still = useContext(Still);
+  const [shown, setShown] = useState(still ? to : 0);
   useEffect(() => {
+    if (still) return setShown(to);
     const started = Date.now();
     const timer = setInterval(() => {
       const t = Math.min(1, (Date.now() - started) / 800);
@@ -54,13 +56,14 @@ function Count({ to }: { to: number }) {
       if (t === 1) clearInterval(timer);
     }, 16);
     return () => clearInterval(timer);
-  }, [to]);
+  }, [to, still]);
   return <Text style={s.figure}>{shown}</Text>;
 }
 
 function Chart({ values }: { values: number[] }) {
-  const grow = useRef(new Animated.Value(0)).current;
-  useEffect(() => { timing(grow, 1, 800, 250).start(); }, [grow]);
+  const still = useContext(Still);
+  const grow = useRef(new Animated.Value(still ? 1 : 0)).current;
+  useEffect(() => { if (!still) timing(grow, 1, 800, 250).start(); }, [grow, still]);
   const peak = Math.max(1, ...values);
   return (
     <View style={s.chart} accessibilityLabel={`Visits for the last 14 days: ${values.join(", ")}`}>

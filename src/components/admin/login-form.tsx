@@ -4,7 +4,7 @@ import { ArrowRight } from "lucide-react";
 import Link from "next/link";
 import { useActionState } from "react";
 import { PasswordInput } from "@/components/admin/password-input";
-import { signIn } from "@/lib/admin/actions";
+import { signIn } from "@/lib/admin/sign-in";
 
 export function LoginForm() {
   const [state, action, pending] = useActionState(signIn, { ok: false, message: "" });

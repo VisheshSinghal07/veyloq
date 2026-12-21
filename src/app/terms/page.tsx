@@ -21,7 +21,7 @@ export default function Terms() {
       <h2>Ending</h2>
       <p>You can delete your account at any time from the dashboard.</p>
       <h2>Contact</h2>
-      <p>Reply to any email VEYLOQ has sent you.</p>
+      <p>Email <a href="mailto:veyloqinfo@gmail.com">veyloqinfo@gmail.com</a>.</p>
     </LegalPage>
   );
 }

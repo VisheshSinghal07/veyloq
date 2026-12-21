@@ -49,18 +49,6 @@ async function ownCompany(id: string) {
   return { ...member, company: data };
 }
 
-export async function signIn(_state: FormState, form: FormData): Promise<FormState> {
-  if (!HAS_SUPABASE) return fail("No database is connected yet.");
-  const supabase = await serverClient();
-  const { error } = await supabase.auth.signInWithPassword({
-    email: String(form.get("email") ?? "").trim(),
-    password: String(form.get("password") ?? ""),
-  });
-  // One message for every failure, so the form does not reveal which emails exist.
-  if (error) return fail("The email or password is not correct.");
-  redirect("/admin");
-}
-
 // Where sign-in links lead back to. Supabase only follows allow-listed addresses.
 async function returnAddress() {
   const host = (await headers()).get("host") ?? "";
@@ -74,27 +62,6 @@ export async function signInWithGoogle() {
   const supabase = await serverClient();
   const { data, error } = await supabase.auth.signInWithOAuth({ provider: "google", options: { redirectTo: await returnAddress() } });
   redirect(error || !data.url ? "/admin/login?notice=google" : data.url);
-}
-
-export async function register(_state: FormState, form: FormData): Promise<FormState> {
-  if (!HAS_SUPABASE) return fail("No database is connected yet.");
-  const input = schema.credentials.safeParse({ email: String(form.get("email") ?? "").trim(), password: String(form.get("password") ?? "") });
-  if (!input.success) return fail(schema.problems(input.error));
-  if (form.get("confirm") !== input.data.password) return fail("The two passwords do not match.");
-
-  const supabase = await serverClient();
-  const { data, error } = await supabase.auth.signUp({ ...input.data, options: { emailRedirectTo: await returnAddress() } });
-  if (error) {
-    // The real reason goes to the server log; the person sees what they can act on.
-    console.error("Register failed:", error.status, error.code, error.message);
-    if (error.status === 429 || error.code === "over_email_send_rate_limit") return fail("Too many attempts. Wait a while and try again.");
-    if (error.code === "weak_password") return fail("Choose a stronger password.");
-    if (error.code === "user_already_exists" || error.code === "email_exists") return fail("This email already has an account. Sign in instead.");
-    if (error.code === "email_address_invalid" || error.code === "validation_failed") return fail("That email address does not look right. Check it and try again.");
-    return fail("We could not finish registering just now. Nothing was created, so please try again in a few minutes.");
-  }
-  if (data.session) redirect("/admin/welcome");
-  return done("Check your email for a confirmation link, then sign in.");
 }
 
 export async function createAccount(_state: FormState, form: FormData): Promise<FormState> {
@@ -262,10 +229,13 @@ export async function deleteDocument(businessId: string, documentId: string) {
 
 /** Removes the signed-in person, and with them any account that only they own. */
 export async function deleteMyAccount(_state: FormState, form: FormData): Promise<FormState> {
-  const { supabase, accountId, role } = await requireMember();
+  const { supabase } = await requireMember();
   if (String(form.get("confirm") ?? "").trim() !== "DELETE") return fail("Type DELETE in capital letters to confirm.");
-  if (role === "owner") {
-    // Files first: once the account is gone, nobody is allowed to remove them.
+  // Only accounts nobody else owns go, so only their files may be removed.
+  const sole = await supabase.rpc("sole_owned_accounts");
+  if (sole.error) return fail("Could not delete the account. Try again.");
+  // Files first: once the account is gone, nobody is allowed to remove them.
+  for (const accountId of sole.data as string[]) {
     for (const bucket of ["brand-assets", "documents"]) await emptyFolder(supabase, bucket, accountId);
   }
   const { error } = await supabase.rpc("delete_my_account");

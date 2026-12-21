@@ -21,13 +21,6 @@ export const metadata: Metadata = {
   twitter: { card: "summary_large_image" },
 };
 
-const features = [
-  ["One link, every company", "Your profile shows each business with its own logo, colours and story. One link to send instead of a stack of cards."],
-  ["Or just one company", "Every company has its own page and address. A client sees that business only, with nothing else in the way."],
-  ["Made for sharing", "WhatsApp, email, copy, a downloadable QR code and a contact card people can save straight to their phone."],
-  ["You stay in control", "Edit details, upload catalogues and brochures, preview, then publish. Drafts stay private until you say so."],
-];
-
 const steps = [
   ["Register", "Create your login and get your own private link."],
   ["Add your companies", "Fill in each one, upload its logo and documents, and check the preview."],
@@ -52,14 +45,8 @@ export default function Home() {
           <div className="lp-side">
             <ShowCard code={brandedQr(`${SITE_URL}/demo`).src} />
             <div className="lp-card">
-              <p className="lp-code" aria-hidden>
-                {"// PROFILE: LIVE"}<br />{"// COMPANIES: MANY"}<br />{"// LINK: ONE"}
-              </p>
-              <p className="mt-6 mb-3 text-lg leading-relaxed font-bold">
-                A smarter way to present, connect and grow.
-              </p>
-              <p className="mb-6 text-sm leading-relaxed text-[#a2a6af]">
-                A premium digital identity for business owners. Present every company you run behind one link, or share just one.
+              <p className="mb-6 text-lg leading-relaxed font-bold">
+                One link for all your companies. Share it by QR code or NFC card.
               </p>
               <div className="grid gap-3">
                 <Link href="/register" className="lp-btn lp-btn-gold">Create your page <ArrowRight className="size-4" /></Link>
@@ -70,48 +57,18 @@ export default function Home() {
           <span className="lp-scroll" aria-hidden>SCROLL<i /></span>
         </section>
 
-        <div className="lp-band" data-scene="view" aria-hidden>
-          <div>
-            {["Profile", "Companies", "Catalogues", "QR code", "Contact card", "WhatsApp", "Profile", "Companies", "Catalogues"].map((word, i) => (
-              <span key={i}>{word} <b>/</b></span>
-            ))}
-          </div>
-        </div>
-
         <Watch />
 
         <Connections />
 
-        <section id="platform" className="lp-gallery" data-scene="pin">
-          <div className="lp-pin">
-          <div className="lp-wrap lp-section">
-          <p className="lp-kicker" data-reveal>{"// The platform"}</p>
-          <h2 className="lp-h2" data-reveal>Built for people<br />who run more than one</h2>
-          <div className="lp-rail-clip">
-          <div className="lp-tiles" data-track>
-            {features.map(([name, text], i) => (
-              <article key={name} className="lp-tile" data-reveal style={{ "--delay": `${(i % 2) * 120}ms` } as React.CSSProperties}>
-                <strong aria-hidden>0{i + 1}</strong>
-                <h3>{name}</h3>
-                <p>{text}</p>
-              </article>
-            ))}
-          </div>
-          </div>
-          </div>
-          </div>
-        </section>
-
         <Details />
 
         <section id="how" className="lp-wrap lp-section">
-          <p className="lp-kicker" data-reveal>{"// How it works"}</p>
           <h2 className="lp-h2" data-reveal>Three steps</h2>
           <ol className="lp-steps" data-scene="rail">
             <li className="lp-rail" aria-hidden />
             {steps.map(([name, text], i) => (
               <li key={name} className="lp-step" data-reveal>
-                <small>STEP 0{i + 1}</small>
                 <h3>{name}</h3>
                 <p>{text}</p>
               </li>

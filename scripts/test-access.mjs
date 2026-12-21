@@ -126,9 +126,15 @@ try {
   check("other account cannot delete them", blocked(await other.from("leads").delete().eq("account_id", account.id).select()));
   await anon.rpc("record_tap", { target_number: draft.slug, kind: "call" });
   check("a tap is counted for the owner", !blocked(await owner.from("analytics_events").select("id").eq("event_type", "call").eq("business_id", draft.id)));
+  // Sent all at once, from one address: two were sent above, so eight more are let in.
+  const burst = await Promise.all(Array.from({ length: 20 }, () => anon.rpc("send_lead", lead)));
+  check("one address cannot fill the contact list", burst.filter((r) => !r.error).length <= 10);
+  check("nobody can read the sender list", blocked(await anon.from("lead_senders").select("sender")) && blocked(await owner.from("lead_senders").select("sender")));
   await service.from("leads").delete().eq("account_id", account.id);
+  await service.from("lead_senders").delete().eq("account_id", account.id);
   // Team cards and scanned contacts.
   const person = (await owner.from("team_members").insert({ account_id: account.id, business_id: draft.id, name: "Team Person" }).select("id, number").single()).data;
+  check("a team member's link must be a web address", !!(await owner.from("team_members").update({ linkedin_url: "market://x" }).eq("id", person.id)).error);
   check("owner can add a team member with a 10-digit number", /^[0-9]{10}$/.test(person?.number ?? ""));
   const cardOf = async () => (await anon.rpc("public_member", { target_number: person.number }, { get: true })).data;
   check("visitor with the number sees the card", (await cardOf())?.name === "Team Person");
@@ -169,6 +175,12 @@ try {
   const many = [];
   for (let i = 0; i < 11; i++) many.push((await newcomer.from("businesses").insert({ account_id: first.data, company_name: "x" })).error);
   check("ten companies allowed, the eleventh refused", many.slice(0, 10).every((e) => !e) && !!many[10]);
+  const sole = async () => (await newcomer.rpc("sole_owned_accounts")).data?.join();
+  check("visitor cannot ask which accounts go", !!(await anon.rpc("sole_owned_accounts")).error);
+  check("their own account is listed for removal", (await sole()) === first.data);
+  await service.from("account_members").insert({ account_id: first.data, user_id: otherUser.id, role: "owner" });
+  check("a shared account is not listed, so its files stay", (await sole()) === "");
+  await service.from("account_members").delete().eq("account_id", first.data).eq("user_id", otherUser.id);
   check("visitor cannot delete accounts", !!(await anon.rpc("delete_my_account")).error);
   check("a person can delete their own account", !(await newcomer.rpc("delete_my_account")).error);
   check("their account and companies are gone", blocked(await service.from("businesses").select("id").eq("account_id", first.data))

@@ -3,7 +3,7 @@ import * as Haptics from "expo-haptics";
 import { LinearGradient } from "expo-linear-gradient";
 import { createContext, useCallback, useContext, useEffect, useRef, useState } from "react";
 import {
-  Animated, BackHandler, Easing, Image, KeyboardAvoidingView, Modal, Pressable, StyleSheet, Text, TextInput, View,
+  AccessibilityInfo, Animated, BackHandler, Easing, Image, KeyboardAvoidingView, Modal, Pressable, StyleSheet, Text, TextInput, View,
   type StyleProp, type TextInputProps, type ViewStyle,
 } from "react-native";
 import { useSafeAreaInsets } from "react-native-safe-area-context";
@@ -19,18 +19,34 @@ export const spring = (value: Animated.Value, toValue: number, bounce = 6) =>
 export const timing = (value: Animated.Value, toValue: number, duration = 260, delay = 0) =>
   Animated.timing(value, { toValue, duration, delay, useNativeDriver: true, easing: Easing.out(Easing.cubic) });
 
+/** True inside a screen the person has already seen, so entrances are skipped. */
+export const Still = createContext(false);
+
 /** A value that runs once from 0 to 1 when the thing appears. */
 export function useEnter(delay = 0, duration = 420) {
-  const value = useRef(new Animated.Value(0)).current;
-  useEffect(() => { timing(value, 1, duration, delay).start(); }, [value, delay, duration]);
+  const still = useContext(Still);
+  const value = useRef(new Animated.Value(still ? 1 : 0)).current;
+  useEffect(() => { if (!still) timing(value, 1, duration, delay).start(); }, [still, value, delay, duration]);
   return value;
+}
+
+/** The phone's "remove animations" setting. */
+export function useCalm() {
+  const [calm, setCalm] = useState(false);
+  useEffect(() => {
+    AccessibilityInfo.isReduceMotionEnabled().then(setCalm);
+    const heard = AccessibilityInfo.addEventListener("reduceMotionChanged", setCalm);
+    return () => heard.remove();
+  }, []);
+  return calm;
 }
 
 /** Rises and fades in. `order` staggers a list. */
 export function Reveal({ order = 0, style, children }: { order?: number; style?: StyleProp<ViewStyle>; children: React.ReactNode }) {
   const v = useEnter(Math.min(order, 9) * 60);
+  const calm = useCalm();
   return (
-    <Animated.View style={[style, { opacity: v, transform: [{ translateY: v.interpolate({ inputRange: [0, 1], outputRange: [22, 0] }) }] }]}>
+    <Animated.View style={[style, { opacity: v, transform: [{ translateY: v.interpolate({ inputRange: [0, 1], outputRange: [calm ? 0 : 22, 0] }) }] }]}>
       {children}
     </Animated.View>
   );
@@ -45,7 +61,7 @@ export function Press({ onPress, style, children, label, disabled, grow }: {
     <Pressable
       accessibilityRole="button" accessibilityLabel={label} disabled={disabled} style={grow && { flex: 1 }}
       onPressIn={() => spring(scale, 0.955, 0).start()}
-      onPressOut={() => spring(scale, 1, 12).start()}
+      onPressOut={() => spring(scale, 1, 4).start()}
       onPress={() => { tap(); onPress?.(); }}
     >
       <Animated.View style={[style, { transform: [{ scale }] }, disabled && { opacity: 0.45 }]}>{children}</Animated.View>
@@ -184,6 +200,9 @@ export function Overlay({ open, onClose, popup, children }: { open: boolean; onC
   const insets = useSafeAreaInsets();
   const [mounted, setMounted] = useState(open);
   const v = useRef(new Animated.Value(0)).current;
+  const calm = useCalm();
+  // The sheet travels its own height, so it starts fully off screen.
+  const [height, setHeight] = useState(900);
   useEffect(() => {
     if (open) {
       setMounted(true);
@@ -199,8 +218,9 @@ export function Overlay({ open, onClose, popup, children }: { open: boolean; onC
         </Animated.View>
         <Animated.View
           style={popup
-            ? [s.popup, { opacity: v, transform: [{ scale: v.interpolate({ inputRange: [0, 1], outputRange: [0.86, 1] }) }, { translateY: v.interpolate({ inputRange: [0, 1], outputRange: [40, 0] }) }] }]
-            : [s.sheet, { paddingBottom: insets.bottom + 18, transform: [{ translateY: v.interpolate({ inputRange: [0, 1], outputRange: [600, 0] }) }] }]}
+            ? [s.popup, { opacity: v, transform: [{ scale: v.interpolate({ inputRange: [0, 1], outputRange: [calm ? 1 : 0.86, 1] }) }, { translateY: v.interpolate({ inputRange: [0, 1], outputRange: [calm ? 0 : 40, 0] }) }] }]
+            : [s.sheet, { paddingBottom: insets.bottom + 18, opacity: calm ? v : 1, transform: [{ translateY: v.interpolate({ inputRange: [0, 1], outputRange: [calm ? 0 : height, 0] }) }] }]}
+          onLayout={(e) => { if (!popup) setHeight(e.nativeEvent.layout.height); }}
         >
           {!popup && <View style={s.handle} />}
           {children}
@@ -218,6 +238,7 @@ export function ToastProvider({ children }: { children: React.ReactNode }) {
   const [toast, setToast] = useState<{ message: string; bad: boolean }>();
   const v = useRef(new Animated.Value(0)).current;
   const timer = useRef<ReturnType<typeof setTimeout>>(undefined);
+  const calm = useCalm();
   const show = useCallback((message: string, bad = false) => {
     clearTimeout(timer.current);
     setToast({ message, bad });
@@ -229,7 +250,7 @@ export function ToastProvider({ children }: { children: React.ReactNode }) {
     <Toasts.Provider value={show}>
       {children}
       {toast && (
-        <Animated.View pointerEvents="none" accessibilityLiveRegion="polite" style={[s.toast, { top: insets.top + 10, borderColor: toast.bad ? color.red : color.gold, opacity: v, transform: [{ translateY: v.interpolate({ inputRange: [0, 1], outputRange: [-40, 0] }) }] }]}>
+        <Animated.View pointerEvents="none" accessibilityLiveRegion="polite" style={[s.toast, { top: insets.top + 10, borderColor: toast.bad ? color.red : color.gold, opacity: v, transform: [{ translateY: v.interpolate({ inputRange: [0, 1], outputRange: [calm ? 0 : -40, 0] }) }] }]}>
           <Icon name={toast.bad ? "close" : "check"} size={18} tint={toast.bad ? color.red : color.gold} weight={2.4} />
           <Text style={[type.heading, { flex: 1, fontSize: 13, lineHeight: 18 }]}>{toast.message}</Text>
         </Animated.View>

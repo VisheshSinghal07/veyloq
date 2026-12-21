@@ -153,7 +153,9 @@ export async function changePicture(d: Data, page: Page, from: "camera" | "galle
 
   const folder = `${d.accountId}/${page.kind === "company" ? page.id : "profile"}`;
   const path = `${folder}/${Date.now().toString(36)}-${Math.random().toString(36).slice(2, 10)}.${png ? "png" : "jpg"}`;
-  check(await supabase.storage.from("brand-assets").upload(path, bytes, { contentType: png ? "image/png" : "image/jpeg" }));
+  const sent = await supabase.storage.from("brand-assets").upload(path, bytes, { contentType: png ? "image/png" : "image/jpeg" });
+  if (/row-level security/i.test(sent.error?.message ?? "")) throw new Error("Your storage is full. Remove some files first.");
+  check(sent);
   const table = page.kind === "company" ? "businesses" : "profiles";
   const column = page.kind === "company" ? "logo_path" : "photo_path";
   const previous = page.kind === "company" ? d.companies.find((c) => c.id === page.id)?.logo_path : d.profile.photo_path;

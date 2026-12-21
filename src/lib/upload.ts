@@ -6,7 +6,8 @@ const EXTENSIONS: Record<string, string> = { "image/png": "png", "image/jpeg": "
 export async function upload(bucket: string, folder: string, file: File) {
   const path = `${folder}/${crypto.randomUUID()}.${EXTENSIONS[file.type]}`;
   const { error } = await browserClient().storage.from(bucket).upload(path, file, { contentType: file.type });
-  if (error) throw new Error(error.message);
+  // The folder is the person's own, so a refusal here means the account is out of room.
+  if (error) throw new Error(/row-level security/i.test(error.message) ? "Your storage is full. Remove some files first." : error.message);
   return path;
 }
 

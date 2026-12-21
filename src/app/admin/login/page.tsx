@@ -10,6 +10,7 @@ import { serverClient } from "@/lib/supabase/server";
 
 const notices: Record<string, string> = {
   confirmed: "Your email is confirmed. Sign in to continue.",
+  open: "Try signing in. If that does not work, your email link may have expired.",
   link: "That link has expired or was already used. Try signing in.",
   google: "Google sign-in did not finish. Try again, or use your email.",
 };

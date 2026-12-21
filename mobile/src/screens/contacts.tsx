@@ -167,7 +167,7 @@ export function Contacts() {
             <View style={{ flexDirection: "row", gap: 10 }}>
               {lead.phone && <Reach icon="phone" label="Call" onPress={() => reach(`tel:${lead.phone!.replace(/[^\d+]/g, "")}`)} />}
               {lead.phone && <Reach icon="chat" label="WhatsApp" onPress={() => reach(`https://wa.me/${lead.phone!.replace(/\D/g, "")}`)} />}
-              {lead.email && <Reach icon="mail" label="Email" onPress={() => reach(`mailto:${lead.email}`)} />}
+              {lead.email && <Reach icon="mail" label="Email" onPress={() => reach(`mailto:${encodeURIComponent(lead.email!).replace(/%40/g, "@")}`)} />}
             </View>
             {[lead.phone, lead.email, lead.note].filter(Boolean).map((line, i) => <Text key={i} selectable style={type.body}>{line}</Text>)}
             <View style={{ flexDirection: "row", gap: 8 }}>

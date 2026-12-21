@@ -5,7 +5,7 @@ import "@/app/landing.css";
 
 const archivo = Archivo({ subsets: ["latin"], variable: "--font-archivo" });
 
-const tabs = [["demo", "Demo"], ["platform", "Platform"], ["nfc", "NFC"], ["app", "App"], ["how", "How it works"]];
+const tabs = [["demo", "Demo"], ["inside", "Features"], ["nfc", "NFC"], ["app", "App"], ["how", "How it works"]];
 
 /** Shared black-and-gold frame with the header used by the landing and sign-in pages. */
 export function Frame({ children, sections = false }: { children: React.ReactNode; sections?: boolean }) {

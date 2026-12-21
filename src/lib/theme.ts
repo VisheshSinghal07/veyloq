@@ -36,7 +36,7 @@ export const MOTION = {
   lively: {
     label: "Lively",
     // The global reduced-motion rule still wins for visitors who ask for less movement.
-    css: "@media (prefers-reduced-motion:no-preference){.js [data-reveal]:not(.in){translate:0 3.5rem;scale:0.96}.js [data-reveal]{transition:opacity 0.8s ease,translate 0.8s cubic-bezier(0.2,0.9,0.3,1.3),scale 0.8s ease;transition-delay:var(--delay,0ms)}.portrait{animation:portrait-in 1s ease var(--enter) both,float 6s ease-in-out calc(var(--enter) + 1s) infinite}.portrait::before{animation:glint 4s ease calc(var(--enter) + 0.9s) infinite}.cover::before,.cover .banner{animation:settle 1.8s ease both,drift 14s ease-in-out 1.8s infinite alternate}}",
+    css: "@media (prefers-reduced-motion:no-preference){.js [data-reveal]:not(.in){translate:0 3.5rem;scale:0.96}.js [data-reveal]{transition:opacity 0.8s ease,translate 0.8s cubic-bezier(0.2,0.9,0.3,1.3),scale 0.8s ease,border-color 0.35s ease,transform 0.35s ease;transition-delay:var(--delay,0ms),var(--delay,0ms),var(--delay,0ms),0ms,0ms}.portrait{animation:portrait-in 1s ease var(--enter) both,float 6s ease-in-out calc(var(--enter) + 1s) infinite}.portrait::before{animation:glint 4s ease calc(var(--enter) + 0.9s) infinite}.cover::before,.cover .banner{animation:settle 1.8s ease both,drift 14s ease-in-out 1.8s infinite alternate}}",
   },
 } as const;
 

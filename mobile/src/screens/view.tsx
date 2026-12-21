@@ -72,7 +72,7 @@ export function ProfileView({ target, close, signedIn, signIn, openPage }: Props
   const actions = (c: Card): [IconName, string, () => void][] => [
     ...(c.phone ? [["phone", "Call", () => reach("call", `tel:${c.phone!.replace(/[^\d+]/g, "")}`)] as [IconName, string, () => void]] : []),
     ...(c.whatsapp ? [["chat", "WhatsApp", () => reach("whatsapp", `https://wa.me/${c.whatsapp!.replace(/\D/g, "")}`)] as [IconName, string, () => void]] : []),
-    ...(c.email ? [["mail", "Email", () => reach("email", `mailto:${c.email}`)] as [IconName, string, () => void]] : []),
+    ...(c.email ? [["mail", "Email", () => reach("email", `mailto:${encodeURIComponent(c.email!).replace(/%40/g, "@")}`)] as [IconName, string, () => void]] : []),
     ...(c.website ? [["globe", "Website", () => reach("website", /^https?:/i.test(c.website!) ? c.website! : `https://${c.website}`)] as [IconName, string, () => void]] : []),
   ];
 

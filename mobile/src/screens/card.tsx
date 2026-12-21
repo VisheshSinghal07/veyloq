@@ -1,25 +1,29 @@
 import { LinearGradient } from "expo-linear-gradient";
+import * as WebBrowser from "expo-web-browser";
 import { useCallback, useEffect, useRef, useState } from "react";
 import { Animated, AppState, Easing, Platform, ScrollView, StyleSheet, Text, View } from "react-native";
 import * as nfc from "../card";
+import { SITE } from "../config";
 import { pagesOf, useData, type Page } from "../data";
 import { useNav } from "../nav";
 import { color, font, type } from "../theme";
-import { Avatar, Button, Diamond, failure, Icon, Overlay, Press, Reveal, spring, success, useToast } from "../ui";
+import { Avatar, Button, Diamond, failure, Icon, Overlay, Press, Reveal, spring, success, useCalm, useToast } from "../ui";
 
 /** Rings spreading out from a card: the phone is listening. */
 function Radar({ size = 250, active, children }: { size?: number; active?: boolean; children: React.ReactNode }) {
   const rings = useRef([0, 1, 2].map(() => new Animated.Value(0))).current;
+  const calm = useCalm();
   useEffect(() => {
     const time = active ? 1500 : 3000;
     rings.forEach((r) => r.setValue(0));
+    if (calm) return;
     const loops = rings.map((r, i) => Animated.sequence([
       Animated.delay((i * time) / 3),
       Animated.loop(Animated.timing(r, { toValue: 1, duration: time, easing: Easing.out(Easing.quad), useNativeDriver: true })),
     ]));
     loops.forEach((l) => l.start());
     return () => loops.forEach((l) => l.stop());
-  }, [active, rings]);
+  }, [active, rings, calm]);
   return (
     <View style={{ width: size, height: size, alignItems: "center", justifyContent: "center", alignSelf: "center" }}>
       {rings.map((r, i) => (
@@ -215,6 +219,9 @@ export function CardWriter() {
         <Button title={support === "off" ? "Turn on NFC" : "Write to card"} icon="nfc" disabled={support === "checking"} onPress={() => start(false)} />
         <Button quiet title="Check what is on a card" icon="scan" disabled={support === "checking"} onPress={() => start(true)} />
         {support === "none" && <Text style={[type.small, { textAlign: "center", color: color.red }]}>This phone has no NFC, so it cannot write cards.</Text>}
+        <Press label="Need an NFC card? Check our website" onPress={() => WebBrowser.openBrowserAsync(`${SITE}/#nfc`, { toolbarColor: color.ink })} style={s.shop}>
+          <Text style={type.small}>Need an NFC card? <Text style={{ color: color.gold, fontFamily: font.bold }}>Check our website</Text></Text>
+        </Press>
       </Reveal>
 
       <Overlay open={!!job} onClose={close}>
@@ -260,6 +267,7 @@ export function CardWriter() {
 
 const s = StyleSheet.create({
   how: { flexDirection: "row", alignItems: "center", gap: 7, paddingVertical: 10, alignSelf: "flex-start" },
+  shop: { alignItems: "center", paddingVertical: 8 },
   howText: { color: color.gold, fontFamily: font.bold, fontSize: 14, textDecorationLine: "underline" },
   mini: { width: 150, height: 94, borderRadius: 13, padding: 12, justifyContent: "space-between", borderWidth: 1, borderColor: "rgba(212,175,55,0.6)", elevation: 12, transform: [{ rotate: "-8deg" }] },
   miniName: { color: color.pearl, fontFamily: font.bold, fontSize: 11 },

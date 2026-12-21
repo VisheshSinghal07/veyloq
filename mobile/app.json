@@ -2,7 +2,7 @@
   "expo": {
     "name": "VEYLOQ",
     "slug": "veyloq",
-    "version": "2.0.0",
+    "version": "2.1.0",
     "orientation": "portrait",
     "icon": "./assets/icon.png",
     "userInterfaceStyle": "dark",
@@ -26,9 +26,11 @@
       },
       "blockedPermissions": [
         "android.permission.SYSTEM_ALERT_WINDOW",
-        "android.permission.RECORD_AUDIO"
+        "android.permission.RECORD_AUDIO",
+        "android.permission.READ_EXTERNAL_STORAGE"
       ],
-      "versionCode": 3,
+      "versionCode": 4,
+      "allowBackup": false,
       "intentFilters": [
         {
           "action": "VIEW",
@@ -103,6 +105,7 @@
       ]
     },
     "plugins": [
+      "./plugins/optional-hardware",
       [
         "react-native-nfc-manager",
         {

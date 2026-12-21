@@ -3,7 +3,7 @@
 import { ArrowRight } from "lucide-react";
 import { useActionState } from "react";
 import { PasswordInput } from "@/components/admin/password-input";
-import { choosePassword, requestReset } from "@/lib/admin/password";
+import { choosePassword, requestReset } from "@/lib/admin/sign-in";
 
 const start = { ok: false, message: "" };
 const Note = ({ ok, message }: typeof start) => (

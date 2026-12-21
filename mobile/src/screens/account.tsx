@@ -1,7 +1,9 @@
 import * as WebBrowser from "expo-web-browser";
+import { useState } from "react";
 import { StyleSheet, Text, View } from "react-native";
 import { SITE } from "../config";
 import { forget, useData } from "../data";
+import { DeleteAccount } from "../delete-account";
 import { useNav } from "../nav";
 import { assetUrl, supabase } from "../supabase";
 import { color, type } from "../theme";
@@ -11,6 +13,7 @@ export function Account() {
   const d = useData();
   const nav = useNav();
   const confirm = useConfirm();
+  const [deleting, setDeleting] = useState(false);
   const web = (path: string) => WebBrowser.openBrowserAsync(`${SITE}${path}`, { toolbarColor: color.ink });
   const rows: [IconName, string, () => void][] = [
     ["edit", "Edit my profile", () => nav.open({ name: "edit", id: d.profile.id })],
@@ -18,11 +21,12 @@ export function Account() {
     ["pages", "Saved pages", () => nav.open({ name: "saved", id: "" })],
     ["globe", "Open VEYLOQ website", () => web("")],
     ["help", "Privacy", () => web("/privacy")],
-    ["trash", "Delete my account (website)", () => web("/admin/profile")],
+    ["help", "Terms", () => web("/terms")],
+    ["trash", "Delete my account", () => setDeleting(true)],
   ];
   const signOut = () =>
     confirm({
-      title: "Sign out?", message: "You will need your password to sign in again.", yes: "Sign out", no: "Stay",
+      title: "Sign out?", message: "You stay signed in until you choose this. Afterwards you will need your password.", yes: "Sign out", no: "Stay",
       onYes: async () => { await forget(); await supabase.auth.signOut({ scope: "local" }); },
     });
   return (
@@ -52,7 +56,8 @@ export function Account() {
         </Panel>
       </Reveal>
       <Reveal order={3}><Button quiet title="Sign out" icon="out" onPress={signOut} /></Reveal>
-      <Text style={[type.small, { textAlign: "center" }]}>VEYLOQ 2.0</Text>
+      <Text style={[type.small, { textAlign: "center" }]}>VEYLOQ 2.1</Text>
+      <DeleteAccount open={deleting} close={() => setDeleting(false)} />
     </>
   );
 }

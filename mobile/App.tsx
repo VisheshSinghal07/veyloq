@@ -17,9 +17,9 @@ import { Home } from "./src/screens/home";
 import { PageDetail, Pages } from "./src/screens/pages";
 import { Saved } from "./src/screens/saved";
 import { ProfileView } from "./src/screens/view";
-import { supabase } from "./src/supabase";
+import { keptSession, supabase } from "./src/supabase";
 import { color, font, type } from "./src/theme";
-import { Button, Diamond, Icon, Press, spring, timing, ToastProvider, ConfirmProvider, useBack, type IconName } from "./src/ui";
+import { Button, Diamond, Icon, Press, spring, timing, ToastProvider, ConfirmProvider, useBack, useCalm, Still, type IconName } from "./src/ui";
 
 export default function App() {
   const [fonts] = useFonts({ Archivo_500Medium, Archivo_700Bold, Archivo_900Black });
@@ -44,8 +44,10 @@ export default function App() {
   }, []);
 
   useEffect(() => {
-    supabase.auth.getSession().then(({ data }) => setSession(data.session));
-    const { data } = supabase.auth.onAuthStateChange((_event, next) => setSession(next));
+    // Signing out, or a sign-in the server has ended, removes the saved copy too.
+    const settle = async (next: Session | null) => setSession(next ?? (await keptSession()));
+    supabase.auth.getSession().then(({ data }) => settle(data.session));
+    const { data } = supabase.auth.onAuthStateChange((_event, next) => { settle(next); });
     return () => data.subscription.unsubscribe();
   }, []);
 
@@ -86,14 +88,15 @@ function Intro({ ready, done }: { ready: boolean; done: () => void }) {
   const turn = useRef(new Animated.Value(0)).current;
   const leave = useRef(new Animated.Value(0)).current;
   const [drawn, setDrawn] = useState(false);
-  useEffect(() => { timing(turn, 1, 900).start(() => setDrawn(true)); }, [turn]);
-  useEffect(() => { if (drawn && ready) timing(leave, 1, 380, 150).start(done); }, [drawn, ready, leave, done]);
+  const calm = useCalm();
+  useEffect(() => { timing(turn, 1, 350).start(() => setDrawn(true)); }, [turn]);
+  useEffect(() => { if (drawn && ready) timing(leave, 1, 220).start(done); }, [drawn, ready, leave, done]);
   return (
     <Animated.View style={[StyleSheet.absoluteFill, s.intro, { opacity: leave.interpolate({ inputRange: [0, 1], outputRange: [1, 0] }) }]}>
-      <Animated.View style={{ opacity: turn, transform: [{ rotate: turn.interpolate({ inputRange: [0, 1], outputRange: ["-180deg", "0deg"] }) }, { scale: leave.interpolate({ inputRange: [0, 1], outputRange: [1, 3] }) }] }}>
+      <Animated.View style={{ opacity: turn, transform: [{ rotate: turn.interpolate({ inputRange: [0, 1], outputRange: [calm ? "0deg" : "-180deg", "0deg"] }) }, { scale: leave.interpolate({ inputRange: [0, 1], outputRange: [1, calm ? 1 : 3] }) }] }}>
         <Diamond size={86} />
       </Animated.View>
-      <Animated.Text style={[s.word, { opacity: turn, transform: [{ translateY: turn.interpolate({ inputRange: [0, 1], outputRange: [20, 0] }) }] }]}>
+      <Animated.Text style={[s.word, { opacity: turn, transform: [{ translateY: turn.interpolate({ inputRange: [0, 1], outputRange: [calm ? 0 : 20, 0] }) }] }]}>
         VEYLOQ
       </Animated.Text>
     </Animated.View>
@@ -123,13 +126,16 @@ function Signed({ openPage, viewing }: { openPage: (t: Target) => void; viewing?
     cardPage,
   }), [back, cardPage]);
 
+  // Tabs already visited, so their entrances are not replayed.
+  const seen = useRef(new Set<Tab>()).current;
+
   if (isNew) return <Onboarding done={refresh} />;
   if (!data) return <Waiting error={error} retry={refresh} />;
 
   return (
     <NavContext.Provider value={nav}>
       <View style={{ flex: 1 }}>
-        <TabScreen key={tab} tab={tab} />
+        <TabScreen key={tab} tab={tab} seen={seen} />
         <TabBar tab={tab} choose={(id) => nav.go(id)} />
         {stack.map((route, i) => (
           <Pushed key={`${route.name}-${route.id}-${i}`} top={i === stack.length - 1} back={back}>
@@ -146,11 +152,13 @@ function Signed({ openPage, viewing }: { openPage: (t: Target) => void; viewing?
 
 function Waiting({ error, retry }: { error: string; retry: () => void }) {
   const pulse = useRef(new Animated.Value(0)).current;
+  const calm = useCalm();
   useEffect(() => {
+    if (calm) return pulse.setValue(1);
     const loop = Animated.loop(Animated.sequence([timing(pulse, 1, 700), timing(pulse, 0, 700)]));
     loop.start();
     return () => loop.stop();
-  }, [pulse]);
+  }, [pulse, calm]);
   return (
     <View style={s.intro}>
       <Animated.View style={{ opacity: pulse.interpolate({ inputRange: [0, 1], outputRange: [0.35, 1] }) }}><Diamond size={64} /></Animated.View>
@@ -165,15 +173,19 @@ function Waiting({ error, retry }: { error: string; retry: () => void }) {
   );
 }
 
-function TabScreen({ tab }: { tab: Tab }) {
+function TabScreen({ tab, seen }: { tab: Tab; seen: Set<Tab> }) {
   const insets = useSafeAreaInsets();
   const { refresh, error } = useStore();
   const [pulling, setPulling] = useState(false);
-  const v = useRef(new Animated.Value(0)).current;
-  useEffect(() => { timing(v, 1, 240).start(); }, [v]);
+  const calm = useCalm();
+  const [still] = useState(() => seen.has(tab));
+  useEffect(() => { seen.add(tab); }, [seen, tab]);
+  const v = useRef(new Animated.Value(still ? 1 : 0)).current;
+  useEffect(() => { if (!still) timing(v, 1, 240).start(); }, [v, still]);
   const Screen = { home: Home, pages: Pages, card: CardWriter, contacts: Contacts, account: Account }[tab];
   return (
-    <Animated.View style={{ flex: 1, opacity: v, transform: [{ translateY: v.interpolate({ inputRange: [0, 1], outputRange: [12, 0] }) }] }}>
+    <Still.Provider value={still}>
+    <Animated.View style={{ flex: 1, opacity: v, transform: [{ translateY: v.interpolate({ inputRange: [0, 1], outputRange: [calm ? 0 : 12, 0] }) }] }}>
       <ScrollView
         keyboardShouldPersistTaps="handled" showsVerticalScrollIndicator={false}
         contentContainerStyle={{ paddingTop: insets.top + 18, paddingHorizontal: 20, paddingBottom: 130 + insets.bottom, gap: 18 }}
@@ -184,6 +196,7 @@ function TabScreen({ tab }: { tab: Tab }) {
         <Screen />
       </ScrollView>
     </Animated.View>
+    </Still.Provider>
   );
 }
 
@@ -231,11 +244,12 @@ function Pushed({ children, top, back }: { children: (back: () => void) => React
   const { width } = useWindowDimensions();
   const insets = useSafeAreaInsets();
   const v = useRef(new Animated.Value(0)).current;
+  const calm = useCalm();
   useEffect(() => { spring(v, 1, 0).start(); }, [v]);
   const leave = useCallback(() => timing(v, 0, 210).start(back), [v, back]);
   useBack(top, leave);
   return (
-    <Animated.View style={[StyleSheet.absoluteFill, { backgroundColor: color.ink, paddingTop: insets.top, transform: [{ translateX: v.interpolate({ inputRange: [0, 1], outputRange: [width, 0] }) }] }]}>
+    <Animated.View style={[StyleSheet.absoluteFill, { backgroundColor: color.ink, paddingTop: insets.top, opacity: calm ? v : 1, transform: [{ translateX: v.interpolate({ inputRange: [0, 1], outputRange: [calm ? 0 : width, 0] }) }] }]}>
       {children(leave)}
     </Animated.View>
   );

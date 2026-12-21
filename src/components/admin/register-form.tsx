@@ -3,7 +3,7 @@
 import { ArrowRight } from "lucide-react";
 import { useActionState } from "react";
 import { PasswordInput } from "@/components/admin/password-input";
-import { register } from "@/lib/admin/actions";
+import { register } from "@/lib/admin/sign-in";
 
 export function RegisterForm() {
   const [state, action, pending] = useActionState(register, { ok: false, message: "" });
