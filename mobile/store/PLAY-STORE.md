@@ -39,7 +39,18 @@ Create an account in the app, publish your page when it is ready, and change it 
 **Account deletion URL:** https://veyloqinfo.vercel.app/delete-account
 **Ads:** none. **In-app purchases:** none. **Target audience:** 18 and over.
 
-**App access:** sign-in is required, so give Google a test account. Create one yourself, publish a sample page with it, and enter its email and password in Play Console only.
+**App access:** sign-in is required, so give Google the test account below. Enter its email and password in Play Console only, and never write the password here: this repository is public. Do not change the password or delete the account during a review.
+
+| Demo account | |
+| --- | --- |
+| Email | `veyloqinfo+playreview@gmail.com` |
+| password | 'Test@13245' |
+| Profile page | https://veyloqinfo.vercel.app/u/7483062892 |
+| Company page | https://veyloqinfo.vercel.app/5459911233 |
+
+Note for the reviewer:
+
+> Open the app and sign in with this email and password. No code or extra step is needed. The account has a published sample page. NFC writing needs a phone with NFC and a blank card; all other features work without it.
 
 **Data safety.** Data is encrypted in transit, users can ask for deletion, and nothing is sold or used for advertising.
 

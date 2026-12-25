@@ -4,7 +4,7 @@
     "target": {
       "namespace": "android_app",
       "package_name": "com.veyloq.app",
-      "sha256_cert_fingerprints": ["29:6D:1F:0A:90:F6:B4:56:BB:91:3D:15:99:A1:9A:15:99:3B:AB:C5:2C:E7:ED:0E:27:03:92:56:83:55:5D:6E"]
+      "sha256_cert_fingerprints": ["29:6D:1F:0A:90:F6:B4:56:BB:91:3D:15:99:A1:9A:15:99:3B:AB:C5:2C:E7:ED:0E:27:03:92:56:83:55:5D:6E", "5C:CA:44:96:DD:3A:BA:A9:E1:E4:47:22:C2:D6:61:C4:D7:06:BD:C3:02:C4:6D:D2:82:B4:26:98:2A:26:2F:A4", "B3:28:9B:B7:78:3D:10:AD:61:28:FE:33:45:03:14:C1:1E:D0:D6:1B:35:AF:A4:E1:D7:FA:EF:1A:D9:61:95:E6"]
     }
   }
 ]
